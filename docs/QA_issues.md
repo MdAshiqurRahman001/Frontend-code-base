@@ -18,7 +18,7 @@ Format: ID · Severity · Status · Flow · Steps · Expected · Actual (+ Fix, 
 - **Flow:** USER → admin/finance screens · **Found by:** static
 - **Steps:** Sign in as a `USER`; open `/dashboard/admin/*`, Payouts Review, Payments, User Directory.
 - **Expected:** Only intended roles see these screens; sidebar shows role-appropriate items.
-- **Actual:** No route or UI role check (`selectIsAdmin` is unused). The sidebar (`components/shared/app-sidebar.tsx`) is the same for everyone. Backend enforcement unknown.
+- **Actual:** No route or UI role check (`selectIsAdmin` is unused). The sidebar (`components/shared/app-sidebar.tsx`) is the same for everyone. Server-side enforcement unknown.
 
 ### QA-03 · Severity: Medium · Status: Open
 - **Flow:** Admin → User directory · **Found by:** static
@@ -28,7 +28,7 @@ Format: ID · Severity · Status · Flow · Steps · Expected · Actual (+ Fix, 
 
 ### QA-04 · Severity: High · Status: Open
 - **Flow:** USER/ADMIN → Profile, Packages, Payouts, Projects, Notifications, Messages · **Found by:** static
-- **Steps:** With the backend failing/offline, change password, save profile, create a package, approve a payout, mark notifications read.
+- **Steps:** With the API failing/offline, change password, save profile, create a package, approve a payout, mark notifications read.
 - **Expected:** The user is told when the action failed.
 - **Actual:** Success toasts and local state changes happen first and `catch` blocks are empty ("Graceful fallback"). Worst case: `Profile/index.tsx` shows **"Password changed successfully! (Demo Mode)" when the API call fails**.
 
@@ -104,4 +104,4 @@ Format: ID · Severity · Status · Flow · Steps · Expected · Actual (+ Fix, 
 None yet.
 
 ## Final QA find
-Not run. **Needs owner:** run "QA find" against the running app + backend to confirm or discard the static findings above.
+Not run. **Needs owner:** run "QA find" against the running app + API to confirm or discard the static findings above.

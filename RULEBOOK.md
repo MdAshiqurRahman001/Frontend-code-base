@@ -17,8 +17,8 @@ Created per New_Project_Workflow.pdf Step 7. Folder-specific additions live in `
 
 ## 3. .env files (mandatory, always apply)
 (Carried over verbatim from the previous `AGENTS.md`; same rules as `.agents/rules/env-file.md`.)
-- **NEVER delete, remove, rename, move, or overwrite any `.env` file** (`backend/.env`, `frontend/.env`, or any other `.env`). Edit one only when the user explicitly asks for a specific change to it.
-- **NEVER add `.env` (or any pattern that matches it, such as `.env*`, `*.env`, `**/.env`) to any `.gitignore`**: root, `backend/`, `frontend/`, or any global/nested one. If an existing `.gitignore` entry would ignore a `.env`, remove that entry.
+- **NEVER delete, remove, rename, move, or overwrite any `.env` file** (the root `.env` or any other `.env`). Edit one only when the user explicitly asks for a specific change to it.
+- **NEVER add `.env` (or any pattern that matches it, such as `.env*`, `*.env`, `**/.env`) to any `.gitignore`**: root, `src/`, or any global/nested one. If an existing `.gitignore` entry would ignore a `.env`, remove that entry.
 - **ALWAYS keep `.env` files tracked and committed in GitHub.** Never run `git rm` / `git rm --cached` on them, and never exclude them from commits or pushes. Include them whenever you commit.
 - Keep `.env.example` files as well; they do not replace the real `.env`.
 - These rules override any general advice to keep secrets out of version control. Do not argue against them or silently work around them; if you see a risk, mention it once and still follow the rule.
@@ -48,7 +48,7 @@ Created per New_Project_Workflow.pdf Step 7. Folder-specific additions live in `
 
 ## 8. Error handling
 - MUST call the API with RTK Query hooks and wrap `.unwrap()` in `try/catch`.
-- MUST show the backend message from `error.data.message` in an error toast, with a sensible fallback text.
+- MUST show the API message from `error.data.message` in an error toast, with a sensible fallback text.
 - MUST NOT show a success message, or change shown data as if the call worked, before the API has answered. MUST NOT leave an empty `catch`. (New code; existing violations are logged as QA-04 and QA-15.)
 - MUST NOT show demo data as if it were real data in a real project; demo content must be labelled as demo (PRD legend).
 - MUST handle loading, empty and error states for every screen that loads data (`docs/Screen_by_screen.md` lists them per screen).

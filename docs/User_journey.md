@@ -21,23 +21,23 @@
 | # | Step | Sees / can do | Success | Error | Screen |
 |---|---|---|---|---|---|
 | 1 | Open `/auth/signup` | Form: full name, email, phone, password, confirm | – | – | S02 |
-| 2 | Submit | Button shows "Creating account…" | Toast "Account created! Check your email for an OTP." → `/auth/verify-otp?email=` | Field errors (required, email format, password ≥6, mismatch) or backend message toast | S02 |
-| 3 | Enter 4-digit OTP (type or paste) | Countdown 5:00, Verify disabled until 4 digits | Token stored, toast, → `/dashboard` | Toast with backend message; "Code expired" after 0:00 | S03 |
-| 4 | Optionally "Resend OTP" | Enabled only at 0:00 | New code, timer reset | Toast with backend message | S03 |
+| 2 | Submit | Button shows "Creating account…" | Toast "Account created! Check your email for an OTP." → `/auth/verify-otp?email=` | Field errors (required, email format, password ≥6, mismatch) or API message toast | S02 |
+| 3 | Enter 4-digit OTP (type or paste) | Countdown 5:00, Verify disabled until 4 digits | Token stored, toast, → `/dashboard` | Toast with API message; "Code expired" after 0:00 | S03 |
+| 4 | Optionally "Resend OTP" | Enabled only at 0:00 | New code, timer reset | Toast with API message | S03 |
 
 ### J-V3 Sign in
 | # | Step | Sees / can do | Success | Error | Screen |
 |---|---|---|---|---|---|
 | 1 | Open `/auth/signin` (optional `?redirect=`) | Google, Facebook, email/password, "Keep me signed in" (on by default), "Forgot password?", "Create one" | – | – | S04 |
-| 2 | Submit credentials | "Signing in…" | USER → `?redirect=` or `/dashboard`; ADMIN → `/dashboard/admin` | Toast with backend message; unverified email → warning + `/auth/verify-otp?email=` | S04 |
-| 2b | Continue with Google | Browser leaves to backend `/auth/google?role=USER`, returns to `/auth/google/callback?token=` | Toast "Signed in with Google", → dashboard (ADMIN → admin) | No/invalid token → error toast → `/auth/signin` | S04 → S07 |
-| 2c | Continue with Facebook | Browser leaves to backend `/auth/facebook` | **Return route unknown** (open question) | – | S04 |
+| 2 | Submit credentials | "Signing in…" | USER → `?redirect=` or `/dashboard`; ADMIN → `/dashboard/admin` | Toast with API message; unverified email → warning + `/auth/verify-otp?email=` | S04 |
+| 2b | Continue with Google | Browser leaves to the API `/auth/google?role=USER`, returns to `/auth/google/callback?token=` | Toast "Signed in with Google", → dashboard (ADMIN → admin) | No/invalid token → error toast → `/auth/signin` | S04 → S07 |
+| 2c | Continue with Facebook | Browser leaves to the API `/auth/facebook` | **Return route unknown** (open question) | – | S04 |
 
 ### J-V4 Reset a forgotten password
 | # | Step | Sees / can do | Success | Error | Screen |
 |---|---|---|---|---|---|
-| 1 | "Forgot password?" → `/auth/forgot-password` | Email field | Toast "OTP sent!" → `/auth/reset-password?email=` | Backend message toast | S05 |
-| 2 | Enter OTP + new password + confirm | 4-digit OTP, password ≥6, match check | Toast "Password reset successfully!" → `/auth/signin` | Backend message toast ("Reset failed…") | S06 |
+| 1 | "Forgot password?" → `/auth/forgot-password` | Email field | Toast "OTP sent!" → `/auth/reset-password?email=` | API message toast | S05 |
+| 2 | Enter OTP + new password + confirm | 4-digit OTP, password ≥6, match check | Toast "Password reset successfully!" → `/auth/signin` | API message toast ("Reset failed…") | S06 |
 
 ---
 ## Role 2: USER (signed in, role `USER`)
@@ -108,14 +108,14 @@ Header user menu → "Sign out": `POST /auth/logout` (errors ignored), Redux + c
 | # | Step | Sees / can do | Success | Error | Screen |
 |---|---|---|---|---|---|
 | 1 | `/dashboard/admin/subscriptions` | Tabs: Plans / User subscriptions; loading and empty states ("No plans created yet") | – | – | S12 |
-| 2 | "New plan" → fill name, type, price, duration, facilities (comma-separated), details | Modal | Toast "Subscription plan created!" and list refresh | Backend message toast | S12 |
+| 2 | "New plan" → fill name, type, price, duration, facilities (comma-separated), details | Modal | Toast "Subscription plan created!" and list refresh | API message toast | S12 |
 | 3 | Edit / Delete (browser `confirm`) | Modal / confirm | Toast, refresh | Toast "Failed to save/delete" | S12 |
 | 4 | Tab "User subscriptions" | Table of up to 50 | – | – | S12 |
 
 ### J-A3 Send and review notifications
 | # | Step | Sees / can do | Success | Error | Screen |
 |---|---|---|---|---|---|
-| 1 | `/dashboard/admin/notifications`, tab "send" | Choose individual (user picker, up to 100 users) or group (optional role); title + body | "Notification sent successfully!" / "Group notification sent!" | Backend message toast | S13 |
+| 1 | `/dashboard/admin/notifications`, tab "send" | Choose individual (user picker, up to 100 users) or group (optional role); title + body | "Notification sent successfully!" / "Group notification sent!" | API message toast | S13 |
 | 2 | Tab "history" | Paginated list (15/page), delete | "Notification deleted." | "Failed to delete notification." | S13 |
 
 ### J-A4 Review users (demo)

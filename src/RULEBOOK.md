@@ -9,7 +9,7 @@ Only what is specific to the frontend. Global rules (docs as source of truth, st
 - New routes MUST use the existing route groups (`(commonLayout)`, `(authLayout)`, `(dashboardLayout)`) and be added to the sidebar/header navigation and to `docs/Screen_by_screen.md`.
 
 ## Data and state
-- MUST add endpoints by injecting into `baseApi` (`src/redux/api/<domain>Api.ts`) with the existing cache tags. MUST NOT create a second `createApi` or call `fetch` directly for backend routes.
+- MUST add endpoints by injecting into `baseApi` (`src/redux/api/<domain>Api.ts`) with the existing cache tags. MUST NOT create a second `createApi` or call `fetch` directly for API routes.
 - MUST add shared types to `src/types/index.ts`. MUST update `docs/System_Design.md` section 5 when an endpoint is added or changed.
 - Redux holds only `auth` (persisted) and the RTK Query cache. MUST NOT put server data in the persisted slice.
 - MUST read the base URL only from env via `baseApi.ts` (names in `docs/System_Design.md` section 7). MUST NOT hard-code API hosts.

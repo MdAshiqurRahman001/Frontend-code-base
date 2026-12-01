@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project summary
-NextStarter: a reusable **frontend** starter (Next.js 16 App Router, TypeScript, Redux Toolkit + RTK Query, Tailwind v4, shadcn/Radix, React Hook Form + Zod). It is cloned for each new project. The REST backend is external (`NEXT_PUBLIC_BASE_URL`); there is no backend or app folder in this repo. The frontend code is at the repo root (`src/`).
+NextStarter: a reusable **frontend** starter (Next.js 16 App Router, TypeScript, Redux Toolkit + RTK Query, Tailwind v4, shadcn/Radix, React Hook Form + Zod). It is cloned for each new project. It talks to an external REST API (`NEXT_PUBLIC_BASE_URL`); this repo is frontend-only. The frontend code is at the repo root (`src/`).
 
 ## Where each doc lives
 | File | Purpose |
@@ -20,7 +20,7 @@ NextStarter: a reusable **frontend** starter (Next.js 16 App Router, TypeScript,
 Read order for a task: CLAUDE.md, then `docs/TASKS.md`, then the docs that task references, then the RULEBOOK and GUIDELINE of that task's folder.
 
 ## Commands
-Frontend (repo root; there is no backend or app folder):
+Frontend (repo root):
 - Install: `npm install`
 - Run (dev): `npm run dev` (`next dev --webpack`, http://localhost:3000)
 - Build / start: `npm run build` / `npm run start`

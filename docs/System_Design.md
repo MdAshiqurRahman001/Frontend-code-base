@@ -1,7 +1,7 @@
 # System Design (as built)
 
 > Status: **baseline reverse-engineered from code on 2026-12-01.** Docs follow the code. Where the code and README disagree, both are listed under "Drift / open questions" at the end.
-> Scope of this repo: **frontend only** (Next.js app at the repo root). The backend is an external REST API reached through `NEXT_PUBLIC_BASE_URL`. No backend source, Prisma schema, Docker files or CI config exist in this repo.
+> Scope of this repo: **frontend only** (Next.js app at the repo root). It calls an external REST API through `NEXT_PUBLIC_BASE_URL`. This repo contains no server code, database schema, Docker files or CI config.
 
 ## 1. Theme and colours
 Source: `src/app/globals.css` (CSS variables, Tailwind v4 `@theme`). This is the **starter default ("Electric Indigo")**, not a client-approved theme. **Needs owner** for each new project (PDF Step 5).
@@ -51,7 +51,7 @@ Architecture options comparison (PDF Step 5): not applicable to the starter base
 Next.js ^16.0.10 (React Compiler on, `next.config.ts:5`), React ^19.2.3, TypeScript ^5, Tailwind CSS ^4 (+ `tw-animate-css`), shadcn-style UI on Radix (`radix-ui`, `@radix-ui/*`), Redux Toolkit ^2.9.2 + RTK Query, react-redux ^9.2, redux-persist ^6, react-hook-form ^7.71 + zod ^3.25 (+ `@hookform/resolvers`), TanStack Table ^8.21, sonner (toasts), lucide-react + react-icons, motion, swiper, sweetalert2, js-cookie (and `js-cookies`), jwt-decode, date-fns, react-day-picker ^10, `@lottiefiles/dotlottie-react`. Lint: ESLint 9 + `eslint-config-next`. Scripts: `dev` = `next dev --webpack`, `build`, `start`, `lint`. No test runner is configured.
 
 ## 4. Database schema
-**Not in this repo.** There is no `schema.prisma` or any DB code. The frontend's view of the data (not authoritative; confirm against the real backend) is in `src/types/index.ts`:
+**Out of scope: this repo is frontend-only and has no database or schema.** The frontend's view of the data (not authoritative; confirm against the real API) is in `src/types/index.ts`:
 
 - Enums: `UserRole` = ADMIN | USER | MANAGER | CREATOR | CLIENT; `UserStatus` = ACTIVE | INACTIVE | SUSPENDED | BLOCKED | PENDING | DELETED | REJECTED; `SocialProvider` = GOOGLE | FACEBOOK; `SubscriptionStatus` = PENDING | ACTIVE | EXPIRED | CANCELLED; `PaymentStatus` = PENDING | AUTHORIZED | PAID | CANCELLED | FAILED | COMPLETED; `ConnectionRequestStatus` (unused).
 - `User`: id, fullName, userName, email, phoneNumber, profileImage, coverImage, role, status, isSocialLogin, emailVerified, isBlocked, isDeleted, isApproved, isProfileComplete, lat, lon, suspendedUntil, lastLoginAt, onBoarding, fcmToken, createdAt, updatedAt.
@@ -63,7 +63,14 @@ Next.js ^16.0.10 (React Compiler on, `next.config.ts:5`), React ^19.2.3, TypeScr
 Base URL resolution (`src/redux/api/baseApi.ts:32-36`): if `NEXT_PUBLIC_ENV === "production"` use `NEXT_PUBLIC_BASE_URL`, else `NEXT_PUBLIC_DEV_BASE_URL || NEXT_PUBLIC_BASE_URL`; final fallback `http://localhost:5000/api/v1`.
 
 Envelope (`types/index.ts`): `ApiResponse<T> = { success, statusCode, message, data }`; lists: `data = { meta: { page, limit, total }, data: T[] }`.
-Errors read by the UI: `error.data.message` (toast) and `error.data.errorCode` (only `EMAIL_NOT_VERIFIED` is handled, `SignInForm.tsx`). The exact backend error contract is **unknown** (open question).
+Errors read by the UI: `error.data.message` (toast) and `error.data.errorCode` (only `EMAIL_NOT_VERIFIED` is handled, `SignInForm.tsx`). The exact API error contract is **unknown** (open question).
+
+**Errors (PDF Step 5 asks for them per endpoint): only the client-side handling is documented; per-endpoint status codes and error codes are not.**
+- `401` on any call except login/refresh: one shared `POST /auth/refresh-token`, then retry; refresh failure clears the session (no redirect is done by `baseApi`).
+- `403` is not handled specially. Any other error: toast with `error.data.message` or a screen-specific fallback text.
+- Login error `errorCode: "EMAIL_NOT_VERIFIED"` sends the user to OTP verification.
+- Validation errors (e.g. duplicate email on `POST /users`, wrong OTP) are shown only as the API `message`; their status codes are unknown.
+- **Needs owner / API docs** to fill a per-endpoint error table.
 
 **Status key:** ✅ wired to a screen · 🟡 wired but UI keeps demo data on failure · ⚪ defined, not used by any screen.
 
@@ -121,7 +128,7 @@ Errors read by the UI: `error.data.message` (toast) and `error.data.errorCode` (
 | POST `/usersubscriptions/:subscriptionOfferId` | `{paymentId}` | – (user Subscriptions page is demo-only) | ⚪ |
 | PUT `/usersubscriptions/cancel/:id` | – | – | ⚪ |
 
-### Dashboard feature endpoints (shapes look like mock/starter, **not confirmed to exist on the backend**)
+### Dashboard feature endpoints (shapes look like mock/starter, **not confirmed to exist on the API**)
 | Method + path | Request / response (type) | Used by | |
 |---|---|---|---|
 | GET `/analytics/overview` | `DashboardOverviewStats` | Overview | 🟡 |
@@ -140,10 +147,10 @@ Duplicates in `authApi.ts`: `login`/`loginUser` (same endpoint), `getMe`/`getMyP
 Client sends `{event:"authenticate", token}` on open; events: `message`, `fetchChats`, `onlineUsers`, `unReadMessages`, `userStatus`, `typing`, `stopTyping`; reconnect after 3 s. **Not mounted** anywhere (see §9).
 
 ## 6. Authentication
-- JWT bearer. Access token in Redux (`state.auth.token`), persisted by redux-persist to `localStorage` (key `root`, whitelist `auth`). Also written to JS-readable cookies `auth-token` / `refresh-token` (js-cookie, `sameSite=lax`; expiry 60 / 90 days when "Keep me signed in", else session). `credentials: "include"` lets a backend httpOnly cookie work too.
+- JWT bearer. Access token in Redux (`state.auth.token`), persisted by redux-persist to `localStorage` (key `root`, whitelist `auth`). Also written to JS-readable cookies `auth-token` / `refresh-token` (js-cookie, `sameSite=lax`; expiry 60 / 90 days when "Keep me signed in", else session). `credentials: "include"` lets an httpOnly cookie set by the API work too.
 - Refresh: on 401 (except `/auth/login|refresh|refresh-token`) a mutex-guarded `POST /auth/refresh-token` runs, new tokens are stored, the request is retried; on failure Redux `logout()` + cookies removed (`baseApi.ts`). The README claim "auto-logout on 401/403" is only half true (refresh failure → logout; 403 is not handled).
 - Sign-up → OTP (4 digits, 5-min client-side countdown) → token set → `/dashboard`. Sign-in with unverified email → redirected to `/auth/verify-otp?email=`.
-- Social: Google/Facebook buttons navigate to the backend; `/auth/google/callback?token=` decodes the JWT payload client-side (`email`, `role`) and signs the user in.
+- Social: Google/Facebook buttons navigate to the API; `/auth/google/callback?token=` decodes the JWT payload client-side (`email`, `role`) and signs the user in.
 - Redirect after login: role `ADMIN` → `/dashboard/admin`; otherwise `?redirect=` value or `/dashboard` (`SignInForm.tsx:108`).
 - **Route protection: none.** `src/proxy.ts` only calls `NextResponse.next()`; no page or layout checks auth or role. `selectIsAdmin` / `selectIsAuthenticated` exist but are not used. See QA-01/QA-02.
 - Server-action cookie helpers (`src/utils/cookies.ts`) set `auth-token`, `token`, `refresh-token`; only an unused component (`components/shared/nav-user.tsx`) calls them.
@@ -159,7 +166,7 @@ Both `.env` and `.env.example` at the repo root define:
 | `NEXT_PUBLIC_WS_URL` | `useWebSocket.ts` | WebSocket server URL |
 | `NEXT_PUBLIC_PORT` | **no reference in `src/`** | documented as dev port; appears unused |
 
-`NEXT_PUBLIC_*` values are bundled into the browser by design, so no secrets belong in them. Per `AGENTS.md`, `.env` stays tracked in git. `AGENTS.md` mentions `backend/.env` and `frontend/.env`; only the root `.env` exists.
+`NEXT_PUBLIC_*` values are bundled into the browser by design, so no secrets belong in them. Per `AGENTS.md`, `.env` stays tracked in git.
 
 ## 8. Deployment target
 - Recommended in README: **Vercel** (set `NEXT_PUBLIC_ENV`, `NEXT_PUBLIC_BASE_URL`). Not verified by a deploy.
@@ -168,13 +175,13 @@ Both `.env` and `.env.example` at the repo root define:
 - Target for a real project: **needs owner** (PDF Step 12).
 
 ## 9. Drift / open questions
-1. **Backend scope** — the workflow brief assumes Prisma schema, backend routes/modules, Firebase, Docker and a WebSocket server in this repo. None exist here. Is the backend a separate repo? Provide it (or its API docs) so §4-§5 can be made authoritative.
+1. **API source** — the API is not in this repo (no server code, Prisma schema, Firebase, Docker or WebSocket server). Provide its docs (or repo) so §4-§5 can be made authoritative.
 2. `src/proxy.ts` does not guard routes although README §3 says it does.
 3. README says dev uses Turbopack; `package.json` script is `next dev --webpack`. README badge says Next 16.1.6; `package.json` says ^16.0.10.
 4. README env example and `SignInForm.tsx:24` / `useWebSocket.ts:11` embed a hard-coded hosted demo host as fallback (README says the fallback is `localhost:5000`; `baseApi.ts` does use localhost).
 5. WebSocket hook + `WebSocketProvider` are never mounted; Messages uses REST + demo data.
 6. Two sidebars/header sets exist: used `components/shared/{app-sidebar,nav-main,nav-user}.tsx` + `components/dashboardLayout/AppHeader.tsx`; unused `components/dashboardLayout/{AppSidebar,NavMain,NavUser,TeamSwitch}.tsx` (the unused one is role-aware).
 7. Two auth-slice files: `redux/features/authSlice.ts` re-exports `redux/features/auth/authSlice.ts`.
-8. Facebook login redirects to `/auth/facebook` but no Facebook callback page exists (only `/auth/google/callback`). Does the backend redirect Facebook back to that Google callback URL?
-9. Reset-password flow calls `verify-otp` then `reset-password` with only `{email, password}`; does the backend tie the reset to the verified OTP? (security question for the backend).
+8. Facebook login redirects to `/auth/facebook` but no Facebook callback page exists (only `/auth/google/callback`). Does the API redirect Facebook back to that Google callback URL?
+9. Reset-password flow calls `verify-otp` then `reset-password` with only `{email, password}`; does the API tie the reset to the verified OTP? (security question for the API).
 10. Which roles really exist? Types list five; code handles only ADMIN and USER; demo UI labels "Creator"/"Client".
