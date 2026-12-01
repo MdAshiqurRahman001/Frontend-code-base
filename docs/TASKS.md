@@ -1,10 +1,10 @@
 # TASKS
 
 > Baseline created 2026-12-01 from the existing code. Progress for the starter lives here.
-> **Tick rule used for the baseline:** `[x]` = the "Done when" is satisfied **in code** (confirmed by reading the code; `npx tsc --noEmit` passes). **Nothing was exercised in a browser or against a backend**, so treat ticks as "built", not "QA-passed" (that is the QA section).
+> **Tick rule used for the baseline:** `[x]` = the "Done when" is satisfied **in code** (confirmed by reading the code; `npx tsc --noEmit` passes). **Nothing was exercised in a browser or against an API**, so treat ticks as "built", not "QA-passed" (that is the QA section).
 > `[demo]` = built as a UI on mock data only (not a real feature yet). `[ ]` = not done.
 > Phase 4 items marked *(proposed)* are derived from baseline findings; the owner has **not** requested them: **needs owner approval** before anyone works on them.
-> Folders: `frontend` is the whole repo root (`src/…`). No `backend` folder exists in this repo.
+> Folders: `frontend` is the whole repo root (`src/…`). This repo is frontend-only.
 
 ---
 ## Phase 1: Foundation

@@ -2,11 +2,11 @@
 
 > Baseline reverse-engineered from code on 2026-12-01. This describes **what the starter does now**, not a client's requirements.
 > **Not read/approved by a human yet** (PDF Step 2 checklist) and **no client approval** (Step 4). Both are **needs owner**.
-> Legend: **[real]** = calls the backend API and works from it; **[demo]** = runs on mock data in `src/constants/demoData.tsx` or fake actions; **[mixed]** = calls the API but silently falls back to demo data / ignores API errors.
+> Legend: **[real]** = calls the API and works from it; **[demo]** = runs on mock data in `src/constants/demoData.tsx` or fake actions; **[mixed]** = calls the API but silently falls back to demo data / ignores API errors.
 
 ## 1. Overview and goals
 - A reusable Next.js 16 frontend starter (auth, dashboard shell, admin pages) that the owner clones for each new project and then adapts to a client's requirements.
-- Goals visible in the code/README: get a working UI instantly with demo data; connect to a real REST backend by setting env vars; keep a strict, repeatable structure (`page.tsx` renders a module; features live in `src/components/module/`).
+- Goals visible in the code/README: get a working UI instantly with demo data; connect to a real REST API by setting env vars; keep a strict, repeatable structure (`page.tsx` renders a module; features live in `src/components/module/`).
 - Client / product owner, target market, success metrics: **unknown** (see Open questions).
 
 ## 2. User roles
@@ -27,15 +27,15 @@ Marketing page for the starter itself (hero with dashboard preview, tech stack, 
 **Done when:** `/` renders all five sections; Navbar links jump to `#stack`, `#features`, `#quickstart`, and to `/auth/signin` and `/dashboard`.
 
 ### F2 Registration with email OTP [real]
-**Done when:** a visitor submits full name, email, phone (optional), password (≥6) and matching confirmation; the app calls `POST /users` with `role: "USER"`, shows a success toast and opens `/auth/verify-otp?email=…`; on API error the backend message is shown as a toast.
+**Done when:** a visitor submits full name, email, phone (optional), password (≥6) and matching confirmation; the app calls `POST /users` with `role: "USER"`, shows a success toast and opens `/auth/verify-otp?email=…`; on API error the API message is shown as a toast.
 
 ### F3 OTP verification [real]
-**Done when:** the user enters a 4-digit code (paste supported); `POST /auth/verify-otp` success stores the returned token (cookie + Redux), shows a toast and goes to `/dashboard`; "Resend OTP" is enabled only after the 5-minute countdown reaches 0 and calls `POST /auth/resend-otp`; wrong/expired code shows the backend message.
+**Done when:** the user enters a 4-digit code (paste supported); `POST /auth/verify-otp` success stores the returned token (cookie + Redux), shows a toast and goes to `/dashboard`; "Resend OTP" is enabled only after the 5-minute countdown reaches 0 and calls `POST /auth/resend-otp`; wrong/expired code shows the API message.
 
 ### F4 Sign-in [real]
-**Done when:** valid email + password (≥6) call `POST /auth/login`; unverified accounts (response `emailVerified` false, or error code `EMAIL_NOT_VERIFIED`) are sent to OTP verification; verified `ADMIN` goes to `/dashboard/admin`, others to `?redirect=` or `/dashboard`; "Keep me signed in" sets 60/90-day cookies, otherwise session cookies; failures toast the backend message.
+**Done when:** valid email + password (≥6) call `POST /auth/login`; unverified accounts (response `emailVerified` false, or error code `EMAIL_NOT_VERIFIED`) are sent to OTP verification; verified `ADMIN` goes to `/dashboard/admin`, others to `?redirect=` or `/dashboard`; "Keep me signed in" sets 60/90-day cookies, otherwise session cookies; failures toast the API message.
 
-### F5 Social sign-in (Google, Facebook) [real, depends on backend]
+### F5 Social sign-in (Google, Facebook) [real, depends on the API]
 **Done when:** the buttons navigate to `<API>/auth/google?role=USER` / `<API>/auth/facebook`; `/auth/google/callback?token=…` stores the token, reads `email`/`role` from the JWT payload and redirects (ADMIN → `/dashboard/admin`, else `/dashboard`); missing/invalid token toasts an error and returns to sign-in.
 
 ### F6 Forgot / reset password [real]
@@ -106,18 +106,18 @@ FAQ accordion (demo FAQs), contact cards (toast-only actions), ticket form (subj
 - Responsive layout (sidebar collapses; mobile drawer via `use-mobile` hook) - not verified on devices.
 - Type safety: `npx tsc --noEmit` passes (verified 2026-12-01). Lint: **fails** (8 errors, 4 warnings; QA-07), README claims 0.
 - Structure rule: `page.tsx` files are 5-10 lines and only render a module (`.agents/rules/project-structure.md`).
-- Security: **no route/role protection** in the frontend; tokens in localStorage + JS-readable cookies (QA-01, QA-02, QA-09). Backend enforcement unknown.
+- Security: **no route/role protection** in the frontend; tokens in localStorage + JS-readable cookies (QA-01, QA-02, QA-09). Server-side enforcement unknown.
 - Accessibility, SEO (root `<title>` is still "Create Next App"), i18n, performance targets, browser support: **not defined**.
 
 ## 5. Out of scope (as of today)
-Mobile app, backend implementation, payments processing (no payment UI exists beyond demo), file/deliverable upload UI, Firebase/push notifications (only an `fcmToken` field in a type), real-time chat over WebSocket (hook only).
+Mobile app, any server or database implementation (frontend-only repo), payments processing (no payment UI exists beyond demo), file/deliverable upload UI, Firebase/push notifications (only an `fcmToken` field in a type), real-time chat over WebSocket (hook only).
 
 ## 6. Assumptions
-- A separate REST backend exists and implements the endpoints in `System_Design.md` §5 (auth/users/notifications/subscriptions are likely real; analytics/packages/projects/payments/payouts/chat look like starter placeholders).
+- A separate REST API exists and implements the endpoints in `System_Design.md` §5 (auth/users/notifications/subscriptions are likely real; analytics/packages/projects/payments/payouts/chat look like starter placeholders).
 - The starter is cloned per project; "Done when" lines here become the baseline to diff against new client requirements.
 
 ## 7. Open questions
-1. Is there a backend repo / API doc? Which of the "[mixed]" endpoints actually exist?
+1. Where are the API docs (the API lives outside this repo)? Which of the "[mixed]" endpoints actually exist?
 2. Which roles must a real project support? What should `MANAGER`, `CREATOR`, `CLIENT` do?
 3. Should unauthenticated visitors and non-admin users be blocked from dashboard/admin routes (and where is that enforced)?
 4. Should demo-data fallbacks stay in production, or should errors be shown? (README presents them as a feature.)

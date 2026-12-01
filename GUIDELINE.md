@@ -23,7 +23,7 @@ Created per New_Project_Workflow.pdf Step 7. Folder-specific how-tos live in `sr
 Update the doc first (PRD, then User_journey, then System_Design / Screen_by_screen as affected), add or adjust a task in `docs/TASKS.md`, then change the code.
 
 ## Writing a task
-- Small enough to finish in one session. Fields: ID, folder, docs it depends on, "Done when". Order: foundation, auth, features (backend API, then screen, then integration), polish, QA.
+- Small enough to finish in one session. Fields: ID, folder, docs it depends on, "Done when". Order: foundation, auth, features (API hooks and types, then screen, then integration), polish, QA.
 
 ## Logging a bug
 Add to `docs/QA_issues.md`: ID, Severity, Status, Flow, Steps, Expected, Actual. When closed add Fix and Re-test. Do not fix during "QA find".
