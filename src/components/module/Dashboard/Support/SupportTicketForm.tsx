@@ -10,7 +10,8 @@ import { Send } from "lucide-react";
 export type { TicketFormValues };
 
 interface SupportTicketFormProps {
-  onSubmit: (data: TicketFormValues) => void;
+  /** Resolve to `false` to keep the form values (failed send). */
+  onSubmit: (data: TicketFormValues) => Promise<boolean>;
 }
 
 export default function SupportTicketForm({ onSubmit }: SupportTicketFormProps) {

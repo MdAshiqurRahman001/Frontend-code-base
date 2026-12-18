@@ -62,6 +62,7 @@ export default function PackagesModule() {
       toast.success(`Package "${values.name}" created.`);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Could not create the package."));
+      return false;
     }
   };
 

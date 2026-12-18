@@ -1,6 +1,6 @@
 "use client";
 
-import { DemoUser } from "@/constants/demoData";
+import { UserRow } from "./types";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
 interface UserProfileModalProps {
-  user: DemoUser | null;
+  user: UserRow | null;
   onClose: () => void;
   onToggleStatus: (id: string) => void;
 }
@@ -62,7 +62,7 @@ export default function UserProfileModal({
             <div className="p-3 bg-slate-50 rounded-xl">
               <span className="text-slate-400">Projects Count</span>
               <p className="font-bold text-slate-800 mt-0.5">
-                {user.projectsCount || 0} Projects
+                {user.projectsCount ?? "—"} Projects
               </p>
             </div>
           </div>
@@ -70,7 +70,7 @@ export default function UserProfileModal({
           <div className="p-3 bg-indigo-50/50 rounded-xl flex justify-between items-center text-sm">
             <span className="font-semibold text-indigo-900">Total Account Volume</span>
             <span className="font-extrabold text-indigo-700">
-              {user.earnings || "$0.00"}
+              {user.earnings ?? "—"}
             </span>
           </div>
         </div>

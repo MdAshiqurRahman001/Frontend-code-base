@@ -36,9 +36,10 @@ const NRForm = ({
 
   const methods = useForm(formConfig);
 
-  const submit: SubmitHandler<any> = (data) => {
-    onSubmit(data);
-    methods.reset();
+  // Waits for the handler; keeps the typed values when it resolves to `false` (failed save).
+  const submit: SubmitHandler<any> = async (data) => {
+    const result = await onSubmit(data);
+    if (result !== false) methods.reset();
   };
 
   return (

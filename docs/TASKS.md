@@ -48,7 +48,7 @@
 - [x] **T40** · frontend · docs: PRD F1, S01, C03 · Landing page, Navbar, Footer **[demo content]**.
 - [x] **T41** · frontend · docs: S08 · 404 page.
 - [ ] **T42** · frontend · docs: QA-07 · *(proposed)* Make `npm run lint` pass. **Done when:** 0 errors, 0 warnings.
-- [ ] **T43** · frontend · docs: QA-03, QA-05, QA-06, S11, S18, S22 · *(authorized 2026-12-18 by the frontend-standard migration; rows M11, M18, M22)* Wire Admin Users, My subscriptions and Support to their existing endpoints. **Done when:** each action calls the API and shows real success/error.
+- [ ] **T43** · frontend · docs: QA-03, QA-05, QA-06, S11, S18, S22 · *(authorized 2026-12-18 by the frontend-standard migration; rows M11, M18, M22)* Wire Admin Users, My subscriptions and Support to their existing endpoints. **Done when:** each action calls the API and shows real success/error. *(2026-12-18: Admin Users (list, search, role tabs, `?isApproved=false`, block/unblock, delete) and Support (`POST /users/support/message`) done; My subscriptions reads `GET /subscriptionoffers` + `GET /usersubscriptions/get/by/userId`. **Open:** Subscribe cannot call `POST /usersubscriptions/:id` without a payment step; it shows "Checkout is not set up yet".)*
 - [x] **T44** · frontend · docs: QA-04, QA-15 · *(authorized 2026-12-18 by the frontend-standard migration; rows M09-M21)* Stop reporting success before the API answers; show error states instead of silent demo data. **Done when:** a failed call shows an error toast and does not change state. *(Verified 2026-12-18 by code trace + `tsc`; no API was available to exercise it.)*
 - [ ] **T45** · frontend · docs: QA-10, QA-11 · *(proposed)* Role-based sidebar linking admin pages; remove dead code. 
 - [ ] **T46** · frontend · docs: System_Design §8 · *(proposed)* Deployment setup (Vercel or Docker incl. `output: "standalone"`). **Done when:** a deployed URL works with production env vars.
@@ -74,18 +74,18 @@ Scope: every existing page, layout, feature entry and live API call. No backend 
 | M08 | `not-found.tsx` | `Others/PageNotFound` | none | route boundary, conforms | none | [x] |
 | M09 | `/dashboard` (6) | `module/Dashboard/DashbordOverview` | profile, analytics ×3, payouts | demo values mixed into server metrics; no loading/error; "Refresh Queue" toast-only | per-section loading/error+retry, labelled demo preview, real refetch | [x] |
 | M10 | `/dashboard/admin` (7) | `module/Admin/Overview` | GET /users ×3, usersubscriptions, all-noti | no fetch-error state (counts show 0) | error + retry | [x] |
-| M11 | `/dashboard/admin/users` (7) | `module/Admin/Users` | none (demo) | `DEMO_USERS` only; `?isApproved` ignored | T43: GET /users, toggle-block, delete; read `isApproved` | [ ] |
+| M11 | `/dashboard/admin/users` (7) | `module/Admin/Users` | none (demo) | `DEMO_USERS` only; `?isApproved` ignored | T43: GET /users, toggle-block, delete; read `isApproved` | [x] |
 | M12 | `/dashboard/admin/subscriptions` (7) | `module/Admin/Subscriptions` | offers CRUD, usersubscriptions | no fetch-error state | error + retry | [x] |
 | M13 | `/dashboard/admin/notifications` (7) | `module/Admin/Notifications` | all-noti, users, send, delete | no fetch-error state | error + retry | [x] |
 | M14 | `/dashboard/projects` (7) | `module/Dashboard/ProjectOverview` | GET /projects, milestone PUT, cancel POST | effect copies data; success before API; silent demo | T44: cache + states + preview | [x] |
 | M15 | `/dashboard/packages` (7) | `module/Dashboard/Packages` | GET/POST /packages, DELETE | as M14; schema inline | T44 + schema to `src/schema` | [x] |
 | M16 | `/dashboard/payments` (7) | `module/Dashboard/Payments` | GET /payments/transactions | effect copies data; silent demo; static metrics | T44; label metrics demo | [x] |
 | M17 | `/dashboard/payouts` (7) | `module/Dashboard/Payouts` | GET /payouts, approve, reject | as M14; static metrics | T44; label metrics demo | [x] |
-| M18 | `/dashboard/subscriptions` (7) | `module/Dashboard/Subscriptions` | none (demo) | `DEMO_PACKAGES`; fake subscribe | T43: GET /subscriptionoffers + my subscription; Subscribe stays preview (needs payment; open question) | [ ] |
+| M18 | `/dashboard/subscriptions` (7) | `module/Dashboard/Subscriptions` | none (demo) | `DEMO_PACKAGES`; fake subscribe | T43: GET /subscriptionoffers + my subscription; Subscribe stays preview (needs payment; open question) | [~] plans + current plan wired; **blocked:** Subscribe needs a `paymentId` and no payment flow exists (PRD open question) |
 | M19 | `/dashboard/messages` (7) | `module/Dashboard/Messages` | GET /chat/conversations, POST send | effect copies data; optimistic send; fake reply | T44 | [x] |
 | M20 | `/dashboard/notifications` (7) | `module/Dashboard/Notifications` | get-noti, read-noti, delete | effect copies data; success before API | T44; local-only actions labelled | [x] |
 | M21 | `/dashboard/profile` (7) | `module/Dashboard/Profile` | profile, update, upload-photo, change-password | success before API; password failure shows success | T44 | [x] |
-| M22 | `/dashboard/support` (7) | `module/Dashboard/Support` | none (demo) | ticket not sent; schema inline | T43: POST /users/support/message; schema to `src/schema` | [ ] |
+| M22 | `/dashboard/support` (7) | `module/Dashboard/Support` | none (demo) | ticket not sent; schema inline | T43: POST /users/support/message; schema to `src/schema` | [x] |
 | L01 | `(dashboardLayout)/dashboard/layout.tsx` | shell | – | header in `components/dashboardLayout`, bell in `components/dashboard` | move to `components/shared` | [x] |
 | L02 | `(commonLayout)/layout.tsx` | shell | – | Navbar/Footer in `components/common` | move to `components/shared` | [x] |
 | L03 | `(authLayout)/auth/layout.tsx`, `app/layout.tsx` | shell | – | conforms | none | [x] |

@@ -1,14 +1,14 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { DemoUser } from "@/constants/demoData";
+import { UserRow } from "./types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eye, Shield, ShieldAlert, Trash2 } from "lucide-react";
 
 interface GetUserColumnsProps {
-  onSelectUser: (user: DemoUser) => void;
+  onSelectUser: (user: UserRow) => void;
   onToggleStatus: (id: string) => void;
   onDeleteUser: (id: string) => void;
 }
@@ -17,7 +17,7 @@ export function getUserColumns({
   onSelectUser,
   onToggleStatus,
   onDeleteUser,
-}: GetUserColumnsProps): ColumnDef<DemoUser>[] {
+}: GetUserColumnsProps): ColumnDef<UserRow>[] {
   return [
     {
       accessorKey: "name",
@@ -84,7 +84,7 @@ export function getUserColumns({
       header: "Total Volume",
       cell: ({ row }) => (
         <span className="font-bold text-xs text-slate-800">
-          {row.original.earnings || "$0"}
+          {row.original.earnings ?? "—"}
         </span>
       ),
     },

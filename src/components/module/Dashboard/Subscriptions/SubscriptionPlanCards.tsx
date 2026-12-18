@@ -1,13 +1,13 @@
 "use client";
 
-import { DemoPackage } from "@/constants/demoData";
+import { PlanCardItem } from "./types";
 import { Button } from "@/components/ui/button";
 import { Check, CreditCard } from "lucide-react";
 
 interface SubscriptionPlanCardsProps {
-  packages: DemoPackage[];
-  activePlanId: number;
-  onSubscribe: (pkg: DemoPackage) => void;
+  packages: PlanCardItem[];
+  activePlanId: string | null;
+  onSubscribe: (pkg: PlanCardItem) => void;
 }
 
 export default function SubscriptionPlanCards({
@@ -39,8 +39,8 @@ export default function SubscriptionPlanCards({
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="text-lg font-bold text-slate-800">{pkg.name}</h3>
-                  <p className="text-xs text-slate-400 capitalize">
-                    Billed {pkg.billingPeriod}
+                  <p className="text-xs text-slate-400">
+                    Billed every {pkg.periodLabel}
                   </p>
                 </div>
                 <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600">
@@ -53,7 +53,7 @@ export default function SubscriptionPlanCards({
                   ${pkg.price}
                 </span>
                 <span className="text-xs font-semibold text-slate-400">
-                  / {pkg.billingPeriod === "monthly" ? "month" : "year"}
+                  / {pkg.periodLabel}
                 </span>
               </div>
 

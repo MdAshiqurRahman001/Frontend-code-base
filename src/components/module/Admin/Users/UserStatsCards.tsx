@@ -1,16 +1,19 @@
 "use client";
 
 import { Users as UsersIcon, Sparkles, Briefcase } from "lucide-react";
-import { DemoUser } from "@/constants/demoData";
 
 interface UserStatsCardsProps {
-  users: DemoUser[];
+  /** Totals from the API (meta.total); "—" while unknown. */
+  totalAccounts: number | string;
+  verifiedCreators: number | string;
+  enterpriseClients: number | string;
 }
 
-export default function UserStatsCards({ users }: UserStatsCardsProps) {
-  const totalAccounts = users.length;
-  const verifiedCreators = users.filter((u) => u.role === "Creator").length;
-  const enterpriseClients = users.filter((u) => u.role === "Client").length;
+export default function UserStatsCards({
+  totalAccounts,
+  verifiedCreators,
+  enterpriseClients,
+}: UserStatsCardsProps) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

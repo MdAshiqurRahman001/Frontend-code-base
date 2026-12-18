@@ -19,7 +19,8 @@ export type { PackageFormValues };
 interface CreatePackageModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: PackageFormValues) => Promise<void>;
+  /** Resolve to `false` to keep the form values (failed save). */
+  onSubmit: (data: PackageFormValues) => Promise<boolean | void>;
 }
 
 export default function CreatePackageModal({
