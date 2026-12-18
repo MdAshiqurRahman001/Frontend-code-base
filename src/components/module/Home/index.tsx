@@ -1,10 +1,10 @@
 "use client";
 
-import HeroSection from "@/components/home/HeroSection";
-import TechStackSection from "@/components/home/TechStackSection";
-import FeaturesSection from "@/components/home/FeaturesSection";
-import QuickstartSection from "@/components/home/QuickstartSection";
-import CtaBanner from "@/components/home/CtaBanner";
+import HeroSection from "./HeroSection";
+import TechStackSection from "./TechStackSection";
+import FeaturesSection from "./FeaturesSection";
+import QuickstartSection from "./QuickstartSection";
+import CtaBanner from "./CtaBanner";
 
 export default function HomeModule() {
   return (

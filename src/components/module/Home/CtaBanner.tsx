@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 STARTER PACK CTA BANNER (src/components/home/CtaBanner.tsx)
+ * 📌 STARTER PACK CTA BANNER (src/components/module/Home/CtaBanner.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * Closing call to action banner inviting developers to explore the dashboard.

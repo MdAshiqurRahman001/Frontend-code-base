@@ -1,6 +1,6 @@
 "use client";
 
-import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
+import ForgotPasswordForm from "./ForgotPasswordForm";
 
 export default function ForgotPasswordModule() {
   return (

@@ -3,7 +3,7 @@
 
 import { SubscriptionOffer, UserSubscription } from "@/types";
 import { CheckCircle, Star, Zap, Crown, Loader2 } from "lucide-react";
-import { formatDate } from "./dateUtils";
+import { formatDate } from "@/utils/dateUtils";
 
 const PLAN_ICONS: Record<string, React.ReactNode> = {
   basic: <Star size={20} />,

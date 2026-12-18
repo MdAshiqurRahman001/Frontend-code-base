@@ -1,6 +1,6 @@
 "use client";
 
-import { z } from "zod";
+import { packageSchema, PackageFormValues } from "@/schema/package.schema";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,14 +14,7 @@ import NRForm from "@/components/form/NRForm";
 import NRInput from "@/components/form/NRInput";
 import NRSelect from "@/components/form/NRSelect";
 
-export const packageSchema = z.object({
-  name: z.string().min(2, "Package name is required"),
-  price: z.coerce.number().min(1, "Price must be greater than 0"),
-  billingPeriod: z.enum(["monthly", "yearly"]),
-  features: z.string().min(3, "Enter at least one feature"),
-});
-
-export type PackageFormValues = z.infer<typeof packageSchema>;
+export type { PackageFormValues };
 
 interface CreatePackageModalProps {
   isOpen: boolean;

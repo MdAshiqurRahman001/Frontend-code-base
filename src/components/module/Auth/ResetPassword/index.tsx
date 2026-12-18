@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+import ResetPasswordForm from "./ResetPasswordForm";
 
 export default function ResetPasswordModule() {
   return (

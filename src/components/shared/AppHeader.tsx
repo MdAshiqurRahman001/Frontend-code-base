@@ -2,8 +2,8 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { SidebarTrigger } from "../ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAppSelector, useAppDispatch } from "@/hooks/redux";
 import { selectCurrentUser, logout } from "@/redux/features/auth/authSlice";
 import { useLogoutUserMutation } from "@/redux/api/authApi";
@@ -42,7 +42,7 @@ import { Button } from "@/components/ui/button";
 
 // Lazy-load notification bell
 const NotificationBell = dynamic(
-  () => import("@/components/dashboard/NotificationBell"),
+  () => import("@/components/shared/NotificationBell"),
   { ssr: false }
 );
 

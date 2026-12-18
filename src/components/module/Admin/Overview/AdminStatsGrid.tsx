@@ -1,6 +1,6 @@
 "use client";
 
-import StatCard from "@/components/dashboard/StatCard";
+import StatCard from "./StatCard";
 import { Users, CreditCard, Bell, Clock } from "lucide-react";
 
 interface AdminStatsGridProps {

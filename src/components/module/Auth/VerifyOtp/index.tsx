@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import OtpInput from "@/components/auth/OtpInput";
+import OtpInput from "./OtpInput";
 
 export default function VerifyOtpModule() {
   return (

@@ -2,7 +2,7 @@
 
 import { AppNotification } from "@/types";
 import { Bell, Loader2, Trash2 } from "lucide-react";
-import { formatDistanceToNow } from "@/components/dashboard/dateUtils";
+import { formatDistanceToNow } from "@/utils/dateUtils";
 
 interface NotificationHistoryListProps {
   notifications: AppNotification[];

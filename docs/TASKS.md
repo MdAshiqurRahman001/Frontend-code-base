@@ -57,19 +57,19 @@
 ## Frontend standard migration (owner request 2026-12-18, "Prompt 2: Maintenance")
 Scope: every existing page, layout, feature entry and live API call. No backend exists, so the REST-module migration does not apply. Rules: `src/RULEBOOK.md` "Structure" + "Screen states".
 - [x] **T48** · frontend · docs: RULEBOOK §10-11, src/RULEBOOK · Install rules: safe pull + safe commit-and-push (root RULEBOOK/GUIDELINE/CLAUDE.md/AGENTS.md) and the frontend standard (src/RULEBOOK, src/GUIDELINE). **Done when:** all six files carry the rules and the checklist below exists.
-- [ ] **T49** · frontend · docs: src/RULEBOOK "Structure" · Move screen-only UI into feature folders and shared layout into `components/shared`; Zod schemas to `src/schema`; add `QueryState` blocks and `utils/apiError.ts`, `utils/apiList.ts`. **Done when:** no feature imports `components/auth`, `components/home`, `components/dashboardLayout/AppHeader` or `components/dashboard/*`; `tsc` passes.
+- [x] **T49** · frontend · docs: src/RULEBOOK "Structure" · Move screen-only UI into feature folders and shared layout into `components/shared`; Zod schemas to `src/schema`; add `QueryState` blocks and `utils/apiError.ts`, `utils/apiList.ts`. **Done when:** no feature imports `components/auth`, `components/home`, `components/dashboardLayout/AppHeader` or `components/dashboard/*`; `tsc` passes.
 - T44 and T43 (Phase 4 above) carry the screen-state and wiring work in rows M09-M22.
 - [ ] **T50** · frontend · docs: Screen_by_screen, QA_issues · Verify and sync. **Done when:** `tsc` passes, lint shows no new problems, every M/L row is ticked or has a named blocker, Screen_by_screen states updated, QA-03/04/05/06/07/15 re-checked.
 
 ### Inventory (page → feature entry → live API → gap → action)
 | ID | Route (page.tsx lines) | Feature entry | Live API | Gap found 2026-12-18 | Action | Done |
 |---|---|---|---|---|---|---|
-| M01 | `/` (7) | `module/Home` | none | sections live in `components/home` | move sections into `module/Home` | [ ] |
-| M02 | `/auth/signup` (7) | `module/Auth/SignUp` | POST /users | form in `components/auth` | move `SignUpForm` into feature | [ ] |
-| M03 | `/auth/verify-otp` (7) | `module/Auth/VerifyOtp` | verify/resend OTP | `OtpInput` in `components/auth` | move into feature | [ ] |
-| M04 | `/auth/signin` (7) | `module/Auth/SignIn` | POST /auth/login | form in `components/auth` | move into feature | [ ] |
-| M05 | `/auth/forgot-password` (7) | `module/Auth/ForgotPassword` | POST /auth/forgot-password | form in `components/auth` | move into feature | [ ] |
-| M06 | `/auth/reset-password` (7) | `module/Auth/ResetPassword` | verify-otp, reset-password | form in `components/auth` | move into feature | [ ] |
+| M01 | `/` (7) | `module/Home` | none | sections live in `components/home` | move sections into `module/Home` | [x] |
+| M02 | `/auth/signup` (7) | `module/Auth/SignUp` | POST /users | form in `components/auth` | move `SignUpForm` into feature | [x] |
+| M03 | `/auth/verify-otp` (7) | `module/Auth/VerifyOtp` | verify/resend OTP | `OtpInput` in `components/auth` | move into feature | [x] |
+| M04 | `/auth/signin` (7) | `module/Auth/SignIn` | POST /auth/login | form in `components/auth` | move into feature | [x] |
+| M05 | `/auth/forgot-password` (7) | `module/Auth/ForgotPassword` | POST /auth/forgot-password | form in `components/auth` | move into feature | [x] |
+| M06 | `/auth/reset-password` (7) | `module/Auth/ResetPassword` | verify-otp, reset-password | form in `components/auth` | move into feature | [x] |
 | M07 | `/auth/google/callback` (7) | `module/Auth/GoogleCallback` | GET /auth/profile | conforms | none | [x] |
 | M08 | `not-found.tsx` | `Others/PageNotFound` | none | route boundary, conforms | none | [x] |
 | M09 | `/dashboard` (6) | `module/Dashboard/DashbordOverview` | profile, analytics ×3, payouts | demo values mixed into server metrics; no loading/error; "Refresh Queue" toast-only | per-section loading/error+retry, labelled demo preview, real refetch | [ ] |
@@ -86,8 +86,8 @@ Scope: every existing page, layout, feature entry and live API call. No backend 
 | M20 | `/dashboard/notifications` (7) | `module/Dashboard/Notifications` | get-noti, read-noti, delete | effect copies data; success before API | T44; local-only actions labelled | [ ] |
 | M21 | `/dashboard/profile` (7) | `module/Dashboard/Profile` | profile, update, upload-photo, change-password | success before API; password failure shows success | T44 | [ ] |
 | M22 | `/dashboard/support` (7) | `module/Dashboard/Support` | none (demo) | ticket not sent; schema inline | T43: POST /users/support/message; schema to `src/schema` | [ ] |
-| L01 | `(dashboardLayout)/dashboard/layout.tsx` | shell | – | header in `components/dashboardLayout`, bell in `components/dashboard` | move to `components/shared` | [ ] |
-| L02 | `(commonLayout)/layout.tsx` | shell | – | Navbar/Footer in `components/common` | move to `components/shared` | [ ] |
+| L01 | `(dashboardLayout)/dashboard/layout.tsx` | shell | – | header in `components/dashboardLayout`, bell in `components/dashboard` | move to `components/shared` | [x] |
+| L02 | `(commonLayout)/layout.tsx` | shell | – | Navbar/Footer in `components/common` | move to `components/shared` | [x] |
 | L03 | `(authLayout)/auth/layout.tsx`, `app/layout.tsx` | shell | – | conforms | none | [x] |
 
 ## Phase 5: QA

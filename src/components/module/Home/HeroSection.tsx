@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 STARTER PACK HERO (src/components/home/HeroSection.tsx)
+ * 📌 STARTER PACK HERO (src/components/module/Home/HeroSection.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * The main banner introducing the Next.js 16 + Redux Starter Pack.

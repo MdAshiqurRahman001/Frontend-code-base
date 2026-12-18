@@ -7,7 +7,7 @@ import { useMarkNotificationsReadMutation } from "@/redux/api/notificationApi";
 import { useDeleteNotificationMutation } from "@/redux/api/notificationApi";
 import { AppNotification } from "@/types";
 import { useState, useRef, useEffect } from "react";
-import { formatDistanceToNow } from "@/components/dashboard/dateUtils";
+import { formatDistanceToNow } from "@/utils/dateUtils";
 
 export default function NotificationBell() {
   const [open, setOpen] = useState(false);

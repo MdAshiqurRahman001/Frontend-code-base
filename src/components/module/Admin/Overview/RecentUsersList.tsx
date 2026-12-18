@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { User } from "@/types";
-import { formatDate } from "@/components/dashboard/dateUtils";
+import { formatDate } from "@/utils/dateUtils";
 
 interface RecentUsersListProps {
   recentUsers: User[];

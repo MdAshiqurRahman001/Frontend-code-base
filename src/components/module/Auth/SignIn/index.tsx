@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import SignInForm from "@/components/auth/SignInForm";
+import SignInForm from "./SignInForm";
 
 export default function SignInModule() {
   return (

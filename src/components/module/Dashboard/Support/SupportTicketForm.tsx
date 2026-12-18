@@ -1,19 +1,13 @@
 "use client";
 
-import { z } from "zod";
+import { ticketSchema, TicketFormValues } from "@/schema/supportTicket.schema";
 import { Button } from "@/components/ui/button";
 import NRForm from "@/components/form/NRForm";
 import NRInput from "@/components/form/NRInput";
 import NRSelect from "@/components/form/NRSelect";
 import { Send } from "lucide-react";
 
-export const ticketSchema = z.object({
-  subject: z.string().min(3, "Subject is required"),
-  category: z.string().default("general"),
-  message: z.string().min(10, "Please describe your issue in more detail"),
-});
-
-export type TicketFormValues = z.infer<typeof ticketSchema>;
+export type { TicketFormValues };
 
 interface SupportTicketFormProps {
   onSubmit: (data: TicketFormValues) => void;

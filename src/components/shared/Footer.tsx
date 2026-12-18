@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 STARTER PACK FOOTER (src/components/common/Footer/Footer.tsx)
+ * 📌 STARTER PACK FOOTER (src/components/shared/Footer.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * Clean developer footer with helpful links to Dashboard, Auth, and Docs.

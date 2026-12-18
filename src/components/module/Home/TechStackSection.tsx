@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 TECH STACK SECTION (src/components/home/TechStackSection.tsx)
+ * 📌 TECH STACK SECTION (src/components/module/Home/TechStackSection.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * Displays the modern, battle-tested technologies bundled in this starter pack.

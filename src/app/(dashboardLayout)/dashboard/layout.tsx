@@ -10,7 +10,7 @@
  * ==============================================================================
  */
 
-import AppHeader from "@/components/dashboardLayout/AppHeader";
+import AppHeader from "@/components/shared/AppHeader";
 import { AppSidebar } from "@/components/shared/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import React, { ReactNode } from "react";

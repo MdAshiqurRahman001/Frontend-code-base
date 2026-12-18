@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 QUICKSTART SECTION (src/components/home/QuickstartSection.tsx)
+ * 📌 QUICKSTART SECTION (src/components/module/Home/QuickstartSection.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * Step-by-step developer onboarding instructions for beginners.

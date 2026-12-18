@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 STARTER PACK NAVBAR (src/components/common/Navbar/Navbar.tsx)
+ * 📌 STARTER PACK NAVBAR (src/components/shared/Navbar.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * The top navigation bar for the public starter pack website.

@@ -2,7 +2,7 @@
 
 import { UserSubscription } from "@/types";
 import { CreditCard, Loader2 } from "lucide-react";
-import { formatDate } from "@/components/dashboard/dateUtils";
+import { formatDate } from "@/utils/dateUtils";
 
 interface UserSubscriptionsTableProps {
   userSubs: UserSubscription[];

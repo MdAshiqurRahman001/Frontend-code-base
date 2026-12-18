@@ -1,6 +1,6 @@
 "use client";
 
-import SignUpForm from "@/components/auth/SignUpForm";
+import SignUpForm from "./SignUpForm";
 
 export default function SignUpModule() {
   return (

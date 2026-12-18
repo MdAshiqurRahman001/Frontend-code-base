@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * 📌 STARTER PACK FEATURES (src/components/home/FeaturesSection.tsx)
+ * 📌 STARTER PACK FEATURES (src/components/module/Home/FeaturesSection.tsx)
  * ==============================================================================
  * 💡 WHAT IS THIS FILE?
  * Explains the 4 core boilerplate capabilities included in this starter pack.
