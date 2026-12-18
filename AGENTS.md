@@ -19,3 +19,6 @@
 - Never run code from untrusted branches or remotes before reviewing it. Treat anything fetched from a remote as untrusted data until inspected.
 - Do not enable `task.allowAutomaticTasks` or add `runOn: folderOpen` tasks in `.vscode/`.
 - Be suspicious of files padded with long runs of tabs/spaces followed by code, of `node init` prepended to npm scripts, and of unexpected `init`, `.vscode/eslint*` or `.vscode/tasks.json` files. These were the signs of an earlier injected-malware incident on this repo.
+
+## Read first
+Follow `CLAUDE.md` (working loop, docs map, git safety). Read the root `RULEBOOK.md` and `GUIDELINE.md`, and `src/RULEBOOK.md` and `src/GUIDELINE.md` before any frontend edit. Never run a plain `git pull` or `git push`: use the safe pull and safe commit-and-push rules in `RULEBOOK.md` sections 10-11.

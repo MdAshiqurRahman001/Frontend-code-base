@@ -36,3 +36,29 @@ Copy `.env.example` to `.env` (see `docs/System_Design.md` section 7 for variabl
 
 ## Writing docs
 Short, factual, minimal edits; reference code as `path/to/file.ts:line`; unknowns go to "Open questions"; do not rewrite untouched sections.
+
+## Safe pull (rule: `RULEBOOK.md` section 10)
+```bash
+git remote -v; git status --short; git log --oneline @{u}..HEAD     # 1 preflight
+git fetch origin <branch>                                            # 2 fetch only
+git log --format='%h %an %ae %s' HEAD..origin/<branch>               # 3 incoming commits + authors
+gh api repos/<owner>/<repo>/activity --jq '.[]|select(.activity_type=="force_push")'   # 3 force-pushes
+gh run list --branch <branch> --limit 5                              # 3 CI / malware-check results
+# 4 scan the local tree and the remote tip without running them:
+git grep -nE 'runOn|allowAutomaticTasks|node init' HEAD -- . ':!package-lock.json'
+git grep -nE 'runOn|allowAutomaticTasks|node init' origin/<branch> -- . ':!package-lock.json'
+git grep -nE '^[[:space:]]{200,}[^[:space:]]' origin/<branch>        # long whitespace runs before code
+git diff --stat HEAD...origin/<branch> -- .vscode init '*.env' package.json
+git merge --no-commit --no-ff origin/<branch>                        # 5/6 merge, review, rescan, then commit
+```
+
+## Safe commit and push (rule: `RULEBOOK.md` section 11)
+```bash
+git remote -v; git status --short; git log --oneline @{u}..HEAD     # 1 preflight: what will be pushed
+git fetch origin <branch>                                            # 2 fetch + hosting check as above
+git grep -nE 'runOn|allowAutomaticTasks|node init' origin/<branch>   # 3 scan remote tip
+git grep -nE 'runOn|allowAutomaticTasks|node init'; git status --short --untracked-files=all   # 3 scan local
+git add <files> .env; git commit -m "<ID>: <short title>"            # 6 commit (never --no-verify)
+git push origin <branch>                                             # 7 normal push only
+git fetch origin <branch>; git rev-parse HEAD origin/<branch>        # 8 tips must match
+```

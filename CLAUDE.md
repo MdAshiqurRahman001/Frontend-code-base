@@ -64,3 +64,11 @@ Stop and ask me when:
 - a doc is unclear or contradicts the code (propose the doc change first),
 - you need a decision,
 - a phase is finished.
+
+## Rules to read before editing
+- Root `RULEBOOK.md` + `GUIDELINE.md` for every change; `src/RULEBOOK.md` + `src/GUIDELINE.md` before any frontend edit (feature-entry layout, RTK Query cache, loading/empty/error states, demo previews).
+- There is no backend in this repo, so there is no `backend/RULEBOOK.md`.
+
+## Git safety (full rules: `RULEBOOK.md` sections 10-11, commands: `GUIDELINE.md`)
+- **Pull:** never run a plain `git pull`. Preflight, fetch only, check the hosting side, scan the local tree and the fetched tip without running them, drop malware and any unasked `.env` change, merge only when both scans are clean, then report.
+- **Commit and push:** never run a plain push. Preflight, fetch and scan both sides, clean the remote first, commit as `<ID>: <short title>`, normal push only (no force-push unless the owner says "force push"), confirm the remote tip equals `HEAD`, then report.

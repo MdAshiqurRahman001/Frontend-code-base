@@ -56,3 +56,25 @@ Created per New_Project_Workflow.pdf Step 7. Folder-specific additions live in `
 ## 9. Scope of agents
 - MUST NOT modify, move, rename or delete existing files unless the task requires it and the structure rule (section 2) is respected.
 - MUST stop and ask when a task fails its "Done when", a doc is unclear or contradicts the code, a decision is needed, or a phase finishes.
+
+## 10. Safe pull rule (mandatory)
+When the owner asks for `git pull`, `git pull origin <branch>` or any fetch-then-merge/rebase from a remote, MUST NOT run a plain pull. The remote is untrusted until scanned. Do these steps in order and stop at the first failure (commands: `GUIDELINE.md` "Safe pull"):
+1. **Preflight:** verify the remote URL, repository visibility, target branch and remote tip. If the working tree has local changes or the branch has unpublished commits, pause and report them. Do not stash, discard or overwrite them.
+2. **Fetch only.** Never build, install, import, open as a workspace or run anything from the fetched code before it is scanned.
+3. **Check the hosting side:** list incoming commits with their authors, look for force-pushes or rewritten history, read recent CI and malware-check results, and check collaborators, deploy keys, webhooks and secret names when the CLI allows it. A force-push or history rewrite is a stop-and-report signal.
+4. **Scan both snapshots without executing them:** the local tree (tracked and untracked files, excluding `node_modules`, `.next`) and the fetched remote tip. This project has **no hash-pinned malware scanner yet**, so apply the known signs from section 4 and say so in the report: auto-run editor tasks (`runOn: folderOpen`, `task.allowAutomaticTasks`), loader commands prepended to package scripts (`node init &&`), unexpected `init` or `.vscode` files, long runs of tabs or spaces before code, and encoded executable payloads.
+5. **Remove the malware:** delete confirmed malware from the local tree and never take malware files or payload edits from the remote. Merge with `--no-commit`, drop or revert the malicious changes and rescan. If the whole incoming commit is malicious, keep the clean local tree (`git merge -s ours`). Findings that need review go to the owner. Incoming changes to any `.env` file are never taken automatically: show the variable names that changed and ask.
+6. Only after both scans are clean, merge the remote branch into the current branch. Rescan the merged tree, then run builds or checks.
+7. **Report** the hosting check, the local scan, what was removed and what was merged. If malware was found, remind the owner to rotate secrets and review account access. A pull never pushes. Removing malware from the remote needs a push and the owner's explicit request. Never force-push without it. Never print secret values.
+
+## 11. Safe commit-and-push rule (mandatory)
+When the owner says "Commit and push" or asks to push, MUST NOT run a plain push. Saying it is the owner's explicit request to push, including the push that removes malware from the remote. Do these steps in order (commands: `GUIDELINE.md` "Safe commit and push"):
+1. **Preflight:** verify the remote URL and target branch, and list what will be pushed (unpushed commits, staged, unstaged and untracked changes). Never stash, discard or overwrite the owner's changes.
+2. **Fetch only**, then check the hosting side as in section 10 step 3. A force-push is reported, not a stop signal here.
+3. **Scan both sides without executing them:** the remote tip and the code being pushed (committed `HEAD` plus working changes and untracked files, excluding `node_modules`, `.next`), with the known signs from section 4 (no hash-pinned scanner exists yet; say so).
+4. **Remove malware from the remote first:** merge the remote with `--no-commit`, keep clean incoming changes and drop every malicious file and edit (or `git merge -s ours` when everything incoming is malicious), commit it as `security: remove malware from origin/<branch>`, rescan, push it with a normal push, then fetch and confirm the remote tip passes. If the merge would touch files with uncommitted owner changes, do steps 5 and 6 first and push everything together in step 7.
+5. **Remove malware from the code:** delete it from working changes, untracked files and unpushed commits (fix with a new commit, no history rewrite). Rescan.
+6. **Commit** following section 7 (task naming, `.env` included, no skipped hooks). Rescan `HEAD`.
+7. **Push** with a normal push. Never force-push unless the owner says "force push". If rejected because the remote moved, return to step 2; after a second rejection stop and report.
+8. **Verify** the remote tip equals the local `HEAD` and passes the check. Report the hosting check, what was removed from the remote and from the code, the commits and the push result. If malware was found, remind the owner to remove unknown collaborators, revoke tokens and SSH keys, rotate secrets and protect the branch against force-pushes.
+Stop and ask on a finding that needs review, an incoming `.env` change (show variable names only) or a second push rejection. Never print secret values.

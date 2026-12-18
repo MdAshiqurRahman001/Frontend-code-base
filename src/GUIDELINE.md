@@ -28,14 +28,25 @@ try {
   await createOffer(payload).unwrap();
   toast.success("Subscription plan created!");
 } catch (err: unknown) {
-  const error = err as { data?: { message?: string } };
-  toast.error(error?.data?.message || "Failed to save plan.");
+  toast.error(getApiErrorMessage(err, "Failed to save plan.")); // src/utils/apiError.ts
 }
 ```
-Loading and empty states: pass `isLoading` to the child and render a spinner/empty message (pattern: `OffersTable.tsx`).
+Loading and empty states inside a child: pass `isLoading` and render a spinner/empty message (pattern: `OffersTable.tsx`).
+
+## Load server data (pattern: `module/Dashboard/Payments/index.tsx`)
+Read from the query cache; keep only UI choices in state. Shared blocks: `src/components/shared/QueryState.tsx`; list normalisation: `toList()` in `src/utils/apiList.ts`.
+```tsx
+const { data, isLoading, isError, error, refetch } = useGetTransactionsQuery();
+const [showDemo, setShowDemo] = useState(false);       // only for unconfirmed contracts
+if (isLoading) return <QueryLoading label="Loading transactions..." />;
+if (isError && !showDemo)
+  return <QueryError error={error} onRetry={refetch} onShowDemo={() => setShowDemo(true)} />;
+const items = isError ? DEMO_TRANSACTIONS : toList<PaymentTransaction>(data?.data);
+// render <DemoPreviewBanner /> when isError, <QueryEmpty /> when items.length === 0
+```
 
 ## Build a form
-Use `NRForm` with a Zod schema and `NRInput` / `NRSelect` (`src/components/form/`), or React Hook Form like `components/auth/*`. Pattern with a Zod schema: `module/Dashboard/Packages/CreatePackageModal.tsx`.
+Use `NRForm` with a Zod schema and `NRInput` / `NRSelect` (`src/components/form/`), or React Hook Form like `module/Auth/SignIn/SignInForm.tsx`. Keep the Zod schema in `src/schema/<name>.schema.ts`. Pattern: `module/Dashboard/Packages/CreatePackageModal.tsx` + `schema/package.schema.ts`.
 
 ## Build a table
 Use `NRTable` (`src/components/ui/core/NRTable`) with TanStack column definitions kept in a `...Columns.tsx` or inside the table component (pattern: `module/Admin/Subscriptions/OffersTable.tsx`).
