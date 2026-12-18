@@ -43,7 +43,7 @@ Browser ─ Next.js App Router (route groups)
 
 Conventions (from `.agents/rules/project-structure.md`): `page.tsx` only renders a module; feature code lives in `src/components/module/<Domain>/<Feature>/`; shared layout in `components/shared/`; primitives in `components/ui/`; form inputs in `components/form/`.
 
-**"Dual-mode" data pattern** (README "Offline Demo Fallback"): most dashboard modules initialise state from `src/constants/demoData.tsx` and overwrite it when the API returns an array. If the API fails, **demo data stays on screen with no error shown**. See QA-04.
+**Server-data pattern** (since 2026-12-18; replaces the old README "Offline Demo Fallback" where demo data stayed on screen with no error): screens read RTK Query data directly and use `components/shared/QueryState.tsx` for loading, empty and error + Retry. Writes show success only after the API answers (`utils/apiError.ts` reads `error.data.message`); list payloads are normalised by `utils/apiList.ts`. Screens on unconfirmed contracts (🔵 in §5) offer an opt-in, labelled demo preview from `src/constants/demoData.tsx`. Rules: `src/RULEBOOK.md` "Screen states".
 
 Architecture options comparison (PDF Step 5): not applicable to the starter baseline. **Needs owner** per new project.
 
@@ -72,7 +72,7 @@ Errors read by the UI: `error.data.message` (toast) and `error.data.errorCode` (
 - Validation errors (e.g. duplicate email on `POST /users`, wrong OTP) are shown only as the API `message`; their status codes are unknown.
 - **Needs owner / API docs** to fill a per-endpoint error table.
 
-**Status key:** ✅ wired to a screen · 🟡 wired but UI keeps demo data on failure · ⚪ defined, not used by any screen.
+**Status key:** ✅ wired to a screen (loading / empty / error + Retry; writes report after the API answers) · 🔵 wired; contract unconfirmed, so the error state also offers a labelled demo preview · ⚪ defined, not used by any screen. *(Updated 2026-12-18; before that 🟡 meant "UI keeps demo data on failure".)*
 
 ### Auth (`authApi.ts`)
 | Method + path | Request | Response | Used by | |
@@ -82,7 +82,7 @@ Errors read by the UI: `error.data.message` (toast) and `error.data.errorCode` (
 | POST `/auth/social-login` | any | any | – | ⚪ |
 | POST `/auth/logout` | – | null | Header user menu | ✅ |
 | GET `/auth/profile` | – | `User` | Overview, Profile, Projects header/list | ✅ |
-| PUT `/auth/change-password` | `{currentPassword, newPassword}` | `{message}` | Profile | 🟡 |
+| PUT `/auth/change-password` | `{currentPassword, newPassword}` | `{message}` | Profile | ✅ |
 | POST `/auth/forgot-password` | `{email}` | `{message}` | Forgot password | ✅ |
 | POST `/auth/resend-otp` | `{email}` | `{message}` | Verify OTP | ✅ |
 | POST `/auth/verify-otp` | `{email, otp:number}` | `{message, Token, token?, refreshToken?}` | Verify OTP, Reset password | ✅ |
@@ -95,50 +95,50 @@ Errors read by the UI: `error.data.message` (toast) and `error.data.errorCode` (
 | Method + path | Request | Used by | |
 |---|---|---|---|
 | POST `/users` | `{fullName, email, password, phoneNumber?, role?, lat?, lon?}` | Sign up (`role: "USER"`) | ✅ |
-| GET `/users` | query `page, limit, searchTerm, role, status, isBlocked, isApproved, sortBy, sortOrder` | Admin overview, Admin notifications (user picker) | ✅ |
+| GET `/users` | query `page, limit, searchTerm, role, status, isBlocked, isApproved, sortBy, sortOrder` | Admin overview, Admin notifications (user picker), User directory | ✅ |
 | GET `/users/:id` | – | – | ⚪ |
-| PUT `/users/profile` | `FormData` (`fullName`, `phoneNumber`) | Profile | 🟡 |
-| POST `/users/upload-photo` | `FormData` (`file`) → `data: string` (URL) | Profile | 🟡 |
-| DELETE `/users/delete/:id` | – | – (Admin Users is demo-only) | ⚪ |
-| PUT `/users/toggle-block/:id` | `{blockDays?}` | – | ⚪ |
+| PUT `/users/profile` | `FormData` (`fullName`, `phoneNumber`) | Profile | ✅ |
+| POST `/users/upload-photo` | `FormData` (`file`) → `data: string` (URL) | Profile | ✅ |
+| DELETE `/users/delete/:id` | – | User directory | ✅ |
+| PUT `/users/toggle-block/:id` | `{blockDays?}` (sent empty) | User directory | ✅ |
 | PUT `/users/approve-users/:id`, PUT `/users/reject-users/:id` | – | – | ⚪ |
-| POST `/users/support/message` | `{name,email,phone,message}` | – (Support form does not call it) | ⚪ |
+| POST `/users/support/message` | `{name,email,phone,message}` (message = `[category] subject` + body; inferred mapping) | Support | ✅ |
 
 ### Notifications (`notificationApi.ts`)
 | Method + path | Request | Used by | |
 |---|---|---|---|
 | GET `/notifications/all-noti` | `page, limit` | Admin overview + Admin notifications | ✅ |
-| GET `/notifications/get-noti` | `page, limit` | User notifications, bell | 🟡 |
+| GET `/notifications/get-noti` | `page, limit` | User notifications, bell | ✅ |
 | GET `/notifications/unread-noti` | – (polled every 30 s) | Bell | ✅ |
-| PATCH `/notifications/read-noti` | – | Notifications page, bell | 🟡 |
+| PATCH `/notifications/read-noti` | – | Notifications page, bell | ✅ |
 | POST `/notifications/send-noti` | `{userId, title, body, data?}` | Admin notifications | ✅ |
 | POST `/notifications/send-group-noti` | `{title, body, role?, data?}` | Admin notifications | ✅ |
-| DELETE `/notifications/delete-noti/:id` | – | Admin notifications, user notifications, bell | ✅ / 🟡 |
+| DELETE `/notifications/delete-noti/:id` | – | Admin notifications, user notifications, bell | ✅ |
 
 ### Subscriptions (`subscriptionApi.ts`)
 | Method + path | Request | Used by | |
 |---|---|---|---|
-| GET `/subscriptionoffers` | `page, limit, searchTerm, planType` | Admin subscriptions | ✅ |
+| GET `/subscriptionoffers` | `page, limit, searchTerm, planType` | Admin subscriptions, My subscriptions | ✅ |
 | POST `/subscriptionoffers` | `{planName, planType, price, duration, facilities[], details?}` | Admin subscriptions | ✅ |
 | PUT `/subscriptionoffers/:id` | same fields, partial | Admin subscriptions | ✅ |
 | DELETE `/subscriptionoffers/:id` | – | Admin subscriptions | ✅ |
 | GET `/subscriptionoffers/get/by/userId` | – | – | ⚪ |
 | GET `/usersubscriptions` | `page, limit, status` | Admin overview + Admin subscriptions | ✅ |
-| GET `/usersubscriptions/get/by/userId` | – | – | ⚪ |
-| POST `/usersubscriptions/:subscriptionOfferId` | `{paymentId}` | – (user Subscriptions page is demo-only) | ⚪ |
+| GET `/usersubscriptions/get/by/userId` | – | My subscriptions (active plan) | ✅ |
+| POST `/usersubscriptions/:subscriptionOfferId` | `{paymentId}` | – (My subscriptions "Subscribe" is a preview: no payment flow yet) | ⚪ |
 | PUT `/usersubscriptions/cancel/:id` | – | – | ⚪ |
 
 ### Dashboard feature endpoints (shapes look like mock/starter, **not confirmed to exist on the API**)
 | Method + path | Request / response (type) | Used by | |
 |---|---|---|---|
-| GET `/analytics/overview` | `DashboardOverviewStats` | Overview | 🟡 |
-| GET `/analytics/revenue` | `RevenuePoint[]` | Overview | 🟡 |
-| GET `/analytics/feed` | `PlatformActivity[]` | Overview | 🟡 |
-| GET `/packages`, `/packages/:id`; POST `/packages`; PUT/DELETE `/packages/:id` | `PackagePlan` | Packages (list/create/delete only) | 🟡 |
-| GET `/projects`, `/projects/:id`; POST `/projects`; PUT `/projects/:id/milestones/:mid`; POST `/projects/:id/deliverables`; POST `/projects/:id/cancel` | `Project` | Projects (list, milestone status, cancel only) | 🟡 |
-| GET `/payments/transactions`, `/payments/transactions/:id`; POST `/payments/create-intent` | `PaymentTransaction` | Payments (list only) | 🟡 |
-| GET `/payouts`; POST `/payouts/:id/approve`, `/payouts/:id/reject` `{reason?}`; POST `/payouts/request` | `PayoutRequest` | Payouts (list/approve/reject), Overview (list) | 🟡 |
-| GET `/chat/conversations`, `/chat/conversations/:id/messages`; POST `/chat/messages/send` `{receiverId,text,imageUrl?}`; PATCH `/chat/conversations/:id/read` | `ChatContact` / `ChatMessage` | Messages (list + send only) | 🟡 |
+| GET `/analytics/overview` | `DashboardOverviewStats` | Overview | 🔵 |
+| GET `/analytics/revenue` | `RevenuePoint[]` | Overview | 🔵 |
+| GET `/analytics/feed` | `PlatformActivity[]` | Overview | 🔵 |
+| GET `/packages`, `/packages/:id`; POST `/packages`; PUT/DELETE `/packages/:id` | `PackagePlan` | Packages (list/create/delete only) | 🔵 |
+| GET `/projects`, `/projects/:id`; POST `/projects`; PUT `/projects/:id/milestones/:mid`; POST `/projects/:id/deliverables`; POST `/projects/:id/cancel` | `Project` | Projects (list, milestone status, cancel only) | 🔵 |
+| GET `/payments/transactions`, `/payments/transactions/:id`; POST `/payments/create-intent` | `PaymentTransaction` | Payments (list only) | 🔵 |
+| GET `/payouts`; POST `/payouts/:id/approve`, `/payouts/:id/reject` `{reason?}`; POST `/payouts/request` | `PayoutRequest` | Payouts (list/approve/reject), Overview (list) | 🔵 |
+| GET `/chat/conversations`, `/chat/conversations/:id/messages`; POST `/chat/messages/send` `{receiverId,text,imageUrl?}`; PATCH `/chat/conversations/:id/read` | `ChatContact` / `ChatMessage` | Messages (list + send only) | 🔵 |
 | POST `/upload` | `FormData` → `{success, data: string[]}` | `useFileUpload` hook (hook itself unused) | ⚪ |
 
 Duplicates in `authApi.ts`: `login`/`loginUser` (same endpoint), `getMe`/`getMyProfile` (same endpoint). Cache tags: Auth, User, Notification, Subscription, UserSubscription, Events, Upload, Project, Package, Payment, Payout, Chat, Analytics.
@@ -179,9 +179,11 @@ Both `.env` and `.env.example` at the repo root define:
 2. `src/proxy.ts` does not guard routes although README §3 says it does.
 3. README says dev uses Turbopack; `package.json` script is `next dev --webpack`. README badge says Next 16.1.6; `package.json` says ^16.0.10.
 4. README env example and `SignInForm.tsx:24` / `useWebSocket.ts:11` embed a hard-coded hosted demo host as fallback (README says the fallback is `localhost:5000`; `baseApi.ts` does use localhost).
-5. WebSocket hook + `WebSocketProvider` are never mounted; Messages uses REST + demo data.
-6. Two sidebars/header sets exist: used `components/shared/{app-sidebar,nav-main,nav-user}.tsx` + `components/dashboardLayout/AppHeader.tsx`; unused `components/dashboardLayout/{AppSidebar,NavMain,NavUser,TeamSwitch}.tsx` (the unused one is role-aware).
+5. WebSocket hook + `WebSocketProvider` are never mounted; Messages uses REST (demo data only behind the opt-in preview).
+6. Two sidebars/header sets exist: used `components/shared/{app-sidebar,nav-main,nav-user}.tsx` + `components/shared/AppHeader.tsx`; unused `components/dashboardLayout/{AppSidebar,NavMain,NavUser,TeamSwitch}.tsx` (the unused one is role-aware).
 7. Two auth-slice files: `redux/features/authSlice.ts` re-exports `redux/features/auth/authSlice.ts`.
 8. Facebook login redirects to `/auth/facebook` but no Facebook callback page exists (only `/auth/google/callback`). Does the API redirect Facebook back to that Google callback URL?
 9. Reset-password flow calls `verify-otp` then `reset-password` with only `{email, password}`; does the API tie the reset to the verified OTP? (security question for the API).
-10. Which roles really exist? Types list five; code handles only ADMIN and USER; demo UI labels "Creator"/"Client".
+10. Which roles really exist? Types list five; code handles only ADMIN and USER; the User directory tabs filter by `role=CREATOR` / `role=CLIENT`.
+11. My subscriptions: how is a subscription paid for? `POST /usersubscriptions/:id` needs a `paymentId`, and `POST /payments/create-intent` is unconfirmed; Subscribe stays a preview until the owner picks the payment flow.
+12. Support: `POST /users/support/message` has no subject/category fields; the screen prefixes them to `message` (inferred). Confirm or extend the API.

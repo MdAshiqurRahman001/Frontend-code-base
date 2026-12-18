@@ -23,7 +23,8 @@ export default Page;
 ```
 
 ## 2. Feature Modules (`src/components/module/<Domain>/<FeatureName>/`)
-- **Encapsulation**: Put all feature code, state management, RTK Query hooks, mock data, and UI logic inside `src/components/module/<Domain>/<FeatureName>/`.
+- **Encapsulation**: Put all feature code, UI state, RTK Query hook usage, types and UI logic inside `src/components/module/<Domain>/<FeatureName>/` (or `module/<Feature>/` for a standalone screen). Demo fixtures live only in `src/constants/demoData.tsx`; Zod schemas in `src/schema/`.
+- **Server data**: Read RTK Query data directly (no copying into state with an effect) and cover loading, empty and error + Retry with `src/components/shared/QueryState.tsx`. Full rules: `src/RULEBOOK.md` "Screen states".
 - **Orchestrator**: In each feature folder, use `index.tsx` as the main orchestrator component.
 - **Decomposition**: Break down the UI sections (cards, tables, charts, modals, sub-sections) into separate files within that same folder.
 

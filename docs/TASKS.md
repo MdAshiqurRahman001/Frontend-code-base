@@ -59,7 +59,7 @@ Scope: every existing page, layout, feature entry and live API call. No backend 
 - [x] **T48** · frontend · docs: RULEBOOK §10-11, src/RULEBOOK · Install rules: safe pull + safe commit-and-push (root RULEBOOK/GUIDELINE/CLAUDE.md/AGENTS.md) and the frontend standard (src/RULEBOOK, src/GUIDELINE). **Done when:** all six files carry the rules and the checklist below exists.
 - [x] **T49** · frontend · docs: src/RULEBOOK "Structure" · Move screen-only UI into feature folders and shared layout into `components/shared`; Zod schemas to `src/schema`; add `QueryState` blocks and `utils/apiError.ts`, `utils/apiList.ts`. **Done when:** no feature imports `components/auth`, `components/home`, `components/dashboardLayout/AppHeader` or `components/dashboard/*`; `tsc` passes.
 - T44 and T43 (Phase 4 above) carry the screen-state and wiring work in rows M09-M22.
-- [ ] **T50** · frontend · docs: Screen_by_screen, QA_issues · Verify and sync. **Done when:** `tsc` passes, lint shows no new problems, every M/L row is ticked or has a named blocker, Screen_by_screen states updated, QA-03/04/05/06/07/15 re-checked.
+- [x] **T50** · frontend · docs: Screen_by_screen, QA_issues · Verify and sync. **Done when:** `tsc` passes, lint shows no new problems, every M/L row is ticked or has a named blocker, Screen_by_screen states updated, QA-03/04/05/06/07/15 re-checked.
 
 ### Inventory (page → feature entry → live API → gap → action)
 | ID | Route (page.tsx lines) | Feature entry | Live API | Gap found 2026-12-18 | Action | Done |
@@ -89,6 +89,8 @@ Scope: every existing page, layout, feature entry and live API call. No backend 
 | L01 | `(dashboardLayout)/dashboard/layout.tsx` | shell | – | header in `components/dashboardLayout`, bell in `components/dashboard` | move to `components/shared` | [x] |
 | L02 | `(commonLayout)/layout.tsx` | shell | – | Navbar/Footer in `components/common` | move to `components/shared` | [x] |
 | L03 | `(authLayout)/auth/layout.tsx`, `app/layout.tsx` | shell | – | conforms | none | [x] |
+
+**Verification 2026-12-18 (T50):** all 21 `page.tsx` files are ≤ 7 lines and URLs are unchanged (`next build` lists the same 22 routes); no imports of `components/auth`, `components/home`, `components/dashboard/*`, `dashboardLayout/AppHeader`, `common/Navbar|Footer`; no feature copies query data into state with an effect; no empty `catch` in feature or shared code (the intentional one in logout excepted); Zod schemas only in `src/schema` (plus the unused `form/example.tsx`). `npx tsc --noEmit` exit 0; `npx eslint src` 0 errors / 2 warnings (was 8 / 4; the rest is T42); `npm run build` passes. **Not done:** no browser or live-API run (no API and no browser tool in this environment); UI flows were verified by code trace only. Open: M18 Subscribe (payment flow, owner decision).
 
 ## Phase 5: QA
 - [ ] **T90** · QA find · walk every role journey and screen in the running app, log issues in `docs/QA_issues.md` (ID, flow, steps, expected vs actual, severity), fix nothing. **Done when:** every journey in `User_journey.md` and every screen in `Screen_by_screen.md` was tested. *(16 static findings are already logged but unverified.)*

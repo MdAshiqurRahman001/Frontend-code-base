@@ -49,46 +49,46 @@
 ### J-U1 Overview
 | # | Step | Sees / can do | Screen |
 |---|---|---|---|
-| 1 | Land on `/dashboard` | Welcome banner (profile name), quick-access cards, 4 metrics, revenue chart, activity feed, 3 pending payouts. Falls back to demo numbers if the API fails | S09 |
-| 2 | "Refresh Queue" | Toast only, no refetch | S09 |
+| 1 | Land on `/dashboard` | Welcome banner (profile name), quick-access cards, 4 metrics, revenue chart, activity feed, 3 pending payouts. A failed section shows its error + Retry and offers "Show demo preview" (labelled) | S09 |
+| 2 | "Refresh Queue" | Refetches pending payouts | S09 |
 | 3 | Click a quick-access card | Goes to Users / Projects / Packages / Payments / Messages / Subscriptions | various |
 
 ### J-U2 Notifications
 | # | Step | Sees / can do | Screen |
 |---|---|---|---|
-| 1 | Header bell | Unread count (polled every 30 s), recent items, mark read, delete, link to full list | C02 (bell) |
-| 2 | `/dashboard/notifications` | Category tabs; mark all read; clear all (local only); toggle read (local only); delete | S20 |
-| Error case | API fails | Demo notifications stay visible, success toasts still appear | S20 |
+| 1 | Header bell | Unread count (polled every 30 s), recent items, mark read, delete (error toast on failure), error + Retry, link to full list | C02 (bell) |
+| 2 | `/dashboard/notifications` | Category tabs; mark all read (API); clear all and toggle read (view only, toast says so); delete (API) | S20 |
+| Error case | API fails | Load: error + Retry. Action: API error toast, nothing changes | S20 |
 
 ### J-U3 Messages
 | # | Step | Sees / can do | Screen |
 |---|---|---|---|
-| 1 | `/dashboard/messages` | Contacts (API or demo), pick one, read the thread | S19 |
-| 2 | Type and send | Message appears at once; API call follows | S19 |
-| Error case | API fails | A fake auto-reply appears after ~1.2 s | S19 |
+| 1 | `/dashboard/messages` | Contacts from the API (empty state if none), pick one, read the thread | S19 |
+| 2 | Type and send | API call; the box clears and the thread refetches on success | S19 |
+| Error case | API fails | Load: error + Retry (+ opt-in demo preview). Send: API error toast, text kept | S19 |
 
 ### J-U4 Profile
 | # | Step | Sees / can do | Success | Error | Screen |
 |---|---|---|---|---|---|
 | 1 | `/dashboard/profile` | Avatar, tabs "profile" / "password" | – | – | S21 |
-| 2 | Change photo | Instant local preview | Photo saved via `/users/upload-photo` | **Failure silently ignored** after a success toast | S21 |
-| 3 | Edit name/phone and save | Success toast first | Redux + `/users/profile` updated | Failure silently ignored | S21 |
-| 4 | Change password | Current, new (min length per form), confirm | Success toast | **Also a success toast on failure ("Demo Mode")** | S21 |
+| 2 | Change photo | Upload spinner | Photo saved via `/users/upload-photo`, then shown + toast | API error toast, photo unchanged | S21 |
+| 3 | Edit name/phone and save | Saving flag | `/users/profile` answers, then Redux updated + toast | API error toast, nothing changes | S21 |
+| 4 | Change password | Current, new (min length per form), confirm | Success toast | API error toast | S21 |
 
-### J-U5 Subscriptions (demo)
+### J-U5 Subscriptions
 | # | Step | Sees / can do | Screen |
 |---|---|---|---|
-| 1 | `/dashboard/subscriptions` | Demo plan cards (default active plan = id 2), guarantee footer | S18 |
-| 2 | Click Subscribe | Plan marked active locally, success toast. No payment, no API | S18 |
+| 1 | `/dashboard/subscriptions` | Plan cards from `/subscriptionoffers`, own active plan marked, guarantee footer (loading / empty / error + Retry) | S18 |
+| 2 | Click Subscribe | **Preview:** toast "Checkout is not set up yet. No payment was taken." (payment flow is an open question) | S18 |
 
-### J-U6 Support (demo)
+### J-U6 Support
 | # | Step | Sees / can do | Screen |
 |---|---|---|---|
-| 1 | `/dashboard/support` | Contact cards (toast-only), FAQ accordion | S22 |
-| 2 | Submit ticket (subject, category, message) | Toast with random ticket number. No API | S22 |
+| 1 | `/dashboard/support` | Contact cards (toast-only, demo), FAQ accordion | S22 |
+| 2 | Submit ticket (subject, category, message) | Sent to `POST /users/support/message`; success toast after the API answers, or the API error with the form values kept | S22 |
 
 ### J-U7 Other shared dashboard pages reachable by a USER
-Projects (S14: switch project, change milestone status, cancel), Packages (S15: create/delete/view), Payments (S16: view/receipt), Payouts (S17: approve/reject), Users directory (S11, demo). Whether a USER should access these is an open question.
+Projects (S14: switch project, change milestone status, cancel), Packages (S15: create/delete/view), Payments (S16: view/receipt), Payouts (S17: approve/reject), Users directory (S11). Whether a USER should access these is an open question.
 
 ### J-U8 Sign out
 Header user menu → "Sign out": `POST /auth/logout` (errors ignored), Redux + cookies cleared, toast "Signed out successfully.", → `/auth/signin`.
@@ -118,21 +118,21 @@ Header user menu → "Sign out": `POST /auth/logout` (errors ignored), Redux + c
 | 1 | `/dashboard/admin/notifications`, tab "send" | Choose individual (user picker, up to 100 users) or group (optional role); title + body | "Notification sent successfully!" / "Group notification sent!" | API message toast | S13 |
 | 2 | Tab "history" | Paginated list (15/page), delete | "Notification deleted." | "Failed to delete notification." | S13 |
 
-### J-A4 Review users (demo)
+### J-A4 Review users
 | # | Step | Sees / can do | Screen |
 |---|---|---|---|
-| 1 | `/dashboard/admin/users` | Demo user table, role tabs All/Creators/Clients, search, stats, profile modal | S11 |
-| 2 | Suspend/activate or delete a user | Toast and local change only, **no API**, resets on reload | S11 |
+| 1 | `/dashboard/admin/users` (or "Pending approvals" → `?isApproved=false`) | User table from `GET /users` with role tabs All/Creators/Clients, search, pagination, API totals, profile modal | S11 |
+| 2 | Block/unblock or delete (after confirm) a user | API call; toast with the API result; list refetches. Failure: API error, nothing changes | S11 |
 
 ### J-A5 Financial and content pages
-Payouts review (S17: open a request → approve/reject, local + API best-effort), Payments (S16), Packages (S15), Projects (S14), Dashboard overview (S09), plus everything in the USER journeys.
+Payouts review (S17: open a request → approve/reject via the API; result reported after it answers), Payments (S16), Packages (S15), Projects (S14), Dashboard overview (S09), plus everything in the USER journeys.
 
 ---
 ## Unclear or contradictory points
 1. **No access control**: README says the proxy protects `/dashboard/*`; the code does not (QA-01). Which roles may see which pages is undefined.
 2. **Admin pages unreachable from the sidebar** (`/dashboard/admin`, `/admin/subscriptions`, `/admin/notifications`), and the sidebar badges ("3", "2", "4", "NEW") are fixed text.
-3. **Admin Users is demo-only** even though `userApi` has delete/block/approve/reject endpoints, and "Pending approvals" links to a filter that does not exist.
-4. **Success toasts before the server answers** (Profile, Packages, Payouts, Projects, Notifications, Messages): the user can be told something worked when it did not.
+3. ~~Admin Users is demo-only~~ Resolved 2026-12-18 (T43): list, block, delete and the `isApproved=false` filter use the API. Approve/reject endpoints exist but have no button (not requested).
+4. ~~Success toasts before the server answers~~ Resolved 2026-12-18 (T44): success is shown only after the API answers.
 5. **Facebook sign-in** has no known return route.
 6. **Roles MANAGER/CREATOR/CLIENT**: no journey is defined; demo data speaks of "Creators" and "Clients" while real roles are USER/ADMIN.
 7. **Email-verified user without profile**: after OTP verify only the token is stored (no user object) and after sign-in a placeholder user is stored (name null); the real profile is loaded only on pages that call `/auth/profile`. Header/user menu may show empty names until then (not verified in a browser).

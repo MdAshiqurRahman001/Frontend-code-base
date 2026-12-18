@@ -50,11 +50,11 @@ Sidebar (4 groups, 11 links, collapsible), header (page title/breadcrumb, quick-
 
 ### F9 Dashboard overview `/dashboard` [mixed]
 Welcome banner (profile name), quick-access cards, 4 metric cards, 8-month revenue chart, activity feed, 3 pending payouts.
-**Done when:** with the API reachable the figures come from `/analytics/*` and `/payouts`; otherwise demo values show (no error state).
+**Done when:** each section (metrics, revenue, activity, payouts) shows only `/analytics/*` and `/payouts` data, or its own error with Retry; demo values appear only after "Show demo preview", under a demo banner. "Refresh Queue" refetches payouts.
 
-### F10 User directory `/dashboard/admin/users` [demo]
-Search, role tabs (All/Creators/Clients), stats cards, table, profile modal, suspend/activate and delete.
-**Done when (today):** actions change local state only and show toasts; **no API calls** (despite `userApi` endpoints existing).
+### F10 User directory `/dashboard/admin/users` [real]
+Search, role tabs (All/Creators/Clients), stats cards, table with pagination, profile modal, block/unblock and delete.
+**Done when:** list, search (`searchTerm`), role tabs (`role`), `?isApproved=false` and stats totals come from `GET /users`; block/unblock calls `PUT /users/toggle-block/:id` and delete (after confirm) `DELETE /users/delete/:id`; results and errors come from the API.
 
 ### F11 Admin overview `/dashboard/admin` [real]
 Counts (total users, pending approvals, active subscriptions, total notifications), 5 most recent users, quick-action links.
@@ -68,39 +68,41 @@ Tabs: plans and user subscriptions. Create/edit/delete a plan (name, type, price
 Send to one user (picker of up to 100 users) or a group (optional role), and a paginated history (15/page) with delete.
 **Done when:** send/delete call `/notifications/*`, success/failure toasts appear, history refetches.
 
-### F14 My notifications `/dashboard/notifications` [mixed]
+### F14 My notifications `/dashboard/notifications` [real]
 Category tabs, mark all read, clear all, per-item toggle/delete.
-**Done when (today):** API data replaces demo data when an array is returned; UI changes are applied locally first and API failures are ignored; "Clear all" and per-item "toggle read" are **local only**.
+**Done when:** the list comes from `/notifications/get-noti`; mark-all-read and delete call the API and report its result; "Clear all" and per-item "toggle read" are **view only** (no endpoint; the toast says so).
 
 ### F15 Messages `/dashboard/messages` [mixed]
 Contact list, active conversation, send box.
-**Done when (today):** conversations load from `/chat/conversations` if non-empty, otherwise demo contacts; sending appends locally then calls `/chat/messages/send`; if the call fails a **simulated auto-reply** is shown. WebSocket hook exists but is not used.
+**Done when:** conversations come from `/chat/conversations` (empty state when none); sending calls `/chat/messages/send` and clears the box only on success, otherwise shows the API error and keeps the text. Demo contacts only behind the opt-in preview. WebSocket hook exists but is not used.
 
 ### F16 Projects `/dashboard/projects` [mixed]
 Project switcher, summary cards, milestone timeline (change status), deliverables, cancel project.
-**Done when (today):** loads `/projects` (demo fallback); milestone status and cancel apply locally and call the API, ignoring failures. Deliverables/creating projects are not wired.
+**Done when:** loads `/projects`; milestone status and cancel call the API and report its result. Deliverables/creating projects are not wired. Demo projects only behind the opt-in preview.
 
 ### F17 Packages `/dashboard/packages` [mixed]
 Grid of pricing packages, create (name, price, monthly/yearly, features), details modal, delete.
-**Done when (today):** loads `/packages` (demo fallback); create/delete apply locally and call the API, ignoring failures.
+**Done when:** loads `/packages`; create/delete call the API and report its result (the create form keeps its values on failure). Demo packages only behind the opt-in preview.
 
 ### F18 Payments `/dashboard/payments` [mixed]
 Metric cards (static), transactions table, receipt modal.
-**Done when (today):** table loads `/payments/transactions` (demo fallback); metric cards are static demo values.
+**Done when:** table loads `/payments/transactions`; metric cards are static values labelled "Sample figures (demo)". Demo rows only behind the opt-in preview.
 
 ### F19 Payouts `/dashboard/payouts` [mixed]
 Metric cards (static), requests table, review modal with approve/reject.
-**Done when (today):** approve/reject update local state and call the API, ignoring failures; reject sends the fixed reason "Administrative review".
+**Done when:** approve/reject call the API and report its result; reject sends the fixed reason "Administrative review"; metric cards are labelled sample figures. Demo rows only behind the opt-in preview.
 
-### F20 My subscriptions `/dashboard/subscriptions` [demo]
-Plan cards and guarantee footer; "Subscribe" marks a plan active locally with a success toast. **No API call, no payment.**
+### F20 My subscriptions `/dashboard/subscriptions` [mixed]
+Plan cards and guarantee footer.
+**Done when:** plans come from `GET /subscriptionoffers` and the active plan from `GET /usersubscriptions/get/by/userId`. "Subscribe" is a **preview**: it says checkout is not set up and takes no payment (open question 11).
 
-### F21 Profile `/dashboard/profile` [mixed]
+### F21 Profile `/dashboard/profile` [real]
 Avatar upload, name/phone edit, change password (tabs).
-**Done when (today):** edits update Redux immediately and call `/users/profile`, `/users/upload-photo`, `/auth/change-password`; **a failed password change still shows a success toast ("Demo Mode")** (QA-04).
+**Done when:** name/phone, photo and password changes call `/users/profile`, `/users/upload-photo`, `/auth/change-password` and update the shown profile / report success only after the API answers; failures show the API error.
 
-### F22 Support `/dashboard/support` [demo]
-FAQ accordion (demo FAQs), contact cards (toast-only actions), ticket form (subject, category, message). Submitting shows a random ticket number; **no API call**.
+### F22 Support `/dashboard/support` [mixed]
+FAQ accordion (demo FAQs), contact cards (toast-only actions, [demo]), ticket form (subject, category, message).
+**Done when:** submitting sends `POST /users/support/message` with the signed-in user's name, email and phone and reports the API result (subject/category are prefixed to the message: inferred mapping, open question 12).
 
 ## 4. Non-functional requirements (observed, not stated by anyone)
 - Responsive layout (sidebar collapses; mobile drawer via `use-mobile` hook) - not verified on devices.
@@ -120,10 +122,12 @@ Mobile app, any server or database implementation (frontend-only repo), payments
 1. Where are the API docs (the API lives outside this repo)? Which of the "[mixed]" endpoints actually exist?
 2. Which roles must a real project support? What should `MANAGER`, `CREATOR`, `CLIENT` do?
 3. Should unauthenticated visitors and non-admin users be blocked from dashboard/admin routes (and where is that enforced)?
-4. Should demo-data fallbacks stay in production, or should errors be shown? (README presents them as a feature.)
-5. Should "Admin Users", "My subscriptions" and "Support" be wired to the existing `userApi`, `subscriptionApi` and `/users/support/message` endpoints?
+4. ~~Should demo-data fallbacks stay in production?~~ Decided 2026-12-18 by the frontend standard the owner installed: errors are shown with Retry; demo data only as an opt-in, labelled preview on unconfirmed endpoints.
+5. ~~Wire Admin Users, My subscriptions and Support?~~ Done 2026-12-18 under the owner's frontend-standard request (T43), except Subscribe (question 11).
 6. Should the sidebar be role-based (an unused role-aware sidebar exists) and should it link the three admin pages?
 7. Facebook login: what is the callback route?
 8. Password rules: sign-up/sign-in forms use ≥6, the unused `signUp.schema.ts` says ≥8 (sign-up) and ≥4 (login). Which is right?
 9. Branding: the app name varies ("NextStarter", "AppPlatform", "Create Next App").
 10. Step 1 (requirement collection) and Step 4 (client approval) for the **next** project: **needs owner**.
+11. How does a user pay for a subscription? `POST /usersubscriptions/:id` needs a `paymentId`; which provider / flow (`POST /payments/create-intent` is unconfirmed)?
+12. Support messages: should the API accept subject and category, or is prefixing them to `message` acceptable?

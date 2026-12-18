@@ -62,14 +62,14 @@ This starter pack is engineered to solve the most common frustrations developers
                      ┌──────────────┴──────────────┐
                      ▼                             ▼
         [ Real Backend Server? ]        [ Server Offline? ]
-          (http://localhost:5000)      (Automatic Mock Fallback)
+          (http://localhost:5000)      (Opt-in Demo Preview)   
                      │                             │
                      ▼                             ▼
            Synchronized Live Data          Curated Demo Data
 ```
 
 ### Key Architectural Pillars:
-- **Dual-Mode Data Layer**: The UI works instantly out of the box with curated demo data, but connects seamlessly to real REST endpoints when you set `NEXT_PUBLIC_BASE_URL` in `.env`.
+- **Dual-Mode Data Layer**: Screens load real REST data from `NEXT_PUBLIC_BASE_URL` and show loading, empty and error states with Retry. Where the API contract is still unconfirmed, the error state offers a clearly labelled demo preview with curated sample data.
 - **Zero Orphaned Code**: 100% clean, modular code with 0 TypeScript errors and 0 ESLint warnings.
 - **Declarative Form Engine**: Build fully validated forms in less than 15 lines of code.
 - **Enterprise Design Tokens**: Clean typography, glassmorphism, responsive drawers, and modern Tailwind CSS variables.
@@ -207,7 +207,7 @@ All API services inject endpoints into the central `baseApi` defined in [`src/re
 1. **Automatic Header Injection**: When a user logs in, their JWT token is stored in Redux (`state.auth.token`). The `prepareHeaders` function automatically attaches `Authorization: Bearer <TOKEN>` to every request.
 2. **Auto-Logout on 401/403**: If a token expires and the server returns `401 Unauthorized`, the middleware automatically dispatches `logout()` to reset state.
 3. **Automatic Cache Tags**: Endpoints provide and invalidate tags (`"User"`, `"Project"`, `"Analytics"`). For example, creating a user automatically refetches `getUserList`.
-4. **Offline Demo Fallback**: Pages are wired to check `apiData?.data || fallbackDemoData`, ensuring the app never breaks when developing offline.
+4. **Opt-in Demo Preview**: When an unconfirmed endpoint fails, the page shows an error with Retry and a "Show demo preview" button (sample data from `src/constants/demoData.tsx`, marked with an amber banner; changes are not saved). See `src/RULEBOOK.md` "Screen states".
 
 ---
 
