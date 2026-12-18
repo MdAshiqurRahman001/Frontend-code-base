@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 interface Milestone {
-  id: number;
+  id: number | string;
   title: string;
   description: string;
   date: string;
@@ -19,7 +19,7 @@ interface Milestone {
 
 interface TimelineProps {
   milestones: Milestone[];
-  onUpdateStatus: (id: number, status: Milestone["status"]) => void;
+  onUpdateStatus: (id: number | string, status: Milestone["status"]) => void;
 }
 
 export default function Timeline({ milestones, onUpdateStatus }: TimelineProps) {

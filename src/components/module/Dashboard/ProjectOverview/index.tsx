@@ -1,101 +1,122 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ProjectHeader from "./ProjectHeader";
 import Timeline from "./Timeline";
 import Deliverables from "./Deliverables";
 import Cancellation from "./Cancellation";
 import ProjectSwitcher from "./ProjectSwitcher";
 import ProjectSummaryCards from "./ProjectSummaryCards";
-import { DEMO_PROJECTS, DemoProject } from "@/constants/demoData";
+import { DEMO_PROJECTS } from "@/constants/demoData";
 import {
   useGetProjectsQuery,
   useUpdateMilestoneStatusMutation,
   useCancelProjectMutation,
 } from "@/redux/api/projectsApi";
+import { Milestone, Project } from "@/types";
+import { toList } from "@/utils/apiList";
+import { getApiErrorMessage } from "@/utils/apiError";
+import {
+  DEMO_NOT_SAVED,
+  DemoPreviewBanner,
+  QueryEmpty,
+  QueryError,
+  QueryLoading,
+} from "@/components/shared/QueryState";
 import { toast } from "sonner";
 
 export default function DashboardProjectsModule() {
-  const { data: apiProjectsData } = useGetProjectsQuery();
+  const { data, isLoading, isError, error, refetch } = useGetProjectsQuery();
   const [updateMilestoneApi] = useUpdateMilestoneStatusMutation();
   const [cancelProjectApi] = useCancelProjectMutation();
 
-  const [projects, setProjects] = useState<DemoProject[]>(DEMO_PROJECTS);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | string>(
-    DEMO_PROJECTS[0].id
-  );
+  const [showDemo, setShowDemo] = useState(false);
+  const [demoProjects, setDemoProjects] = useState<Project[]>(DEMO_PROJECTS);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | string | null>(null);
 
-  useEffect(() => {
-    if (apiProjectsData) {
-      const raw = Array.isArray(apiProjectsData?.data)
-        ? (apiProjectsData.data as DemoProject[])
-        : (apiProjectsData?.data as any)?.data;
-      if (raw && Array.isArray(raw) && raw.length > 0) {
-        setProjects(raw);
-        setSelectedProjectId((prev) => prev || raw[0].id);
-      }
-    }
-  }, [apiProjectsData]);
+  const isDemo = isError && showDemo;
+  const projects = isDemo ? demoProjects : toList<Project>(data?.data);
+  const currentProject = projects.find((p) => p.id === selectedProjectId) ?? projects[0];
 
-  const currentProject =
-    projects.find((p) => p.id === selectedProjectId) || projects[0] || DEMO_PROJECTS[0];
+  if (isLoading) return <QueryLoading label="Loading projects..." />;
+  if (isError && !showDemo) {
+    return (
+      <QueryError
+        title="Could not load projects"
+        error={error}
+        onRetry={refetch}
+        onShowDemo={() => setShowDemo(true)}
+      />
+    );
+  }
+  if (!currentProject) return <QueryEmpty message="No projects yet." />;
 
   const handleUpdateMilestoneStatus = async (
-    milestoneId: number,
-    newStatus: "COMPLETED" | "IN PROGRESS" | "UPCOMING"
+    milestoneId: number | string,
+    newStatus: Milestone["status"]
   ) => {
-    setProjects((prevProjects) =>
-      prevProjects.map((proj) => {
-        if (proj.id !== selectedProjectId) return proj;
-        return {
-          ...proj,
-          milestones: proj.milestones.map((m) =>
-            m.id === milestoneId ? { ...m, status: newStatus } : m
-          ),
-        };
-      })
-    );
-    toast.success(`Milestone status updated to ${newStatus}!`);
-
+    if (isDemo) {
+      setDemoProjects((prev) =>
+        prev.map((proj) =>
+          proj.id !== currentProject.id
+            ? proj
+            : {
+                ...proj,
+                milestones: proj.milestones.map((m) =>
+                  m.id === milestoneId ? { ...m, status: newStatus } : m
+                ),
+              }
+        )
+      );
+      toast.info(DEMO_NOT_SAVED);
+      return;
+    }
     try {
       await updateMilestoneApi({
-        projectId: selectedProjectId,
+        projectId: currentProject.id,
         milestoneId,
         status: newStatus,
       }).unwrap();
-    } catch {
-      // Graceful fallback
+      toast.success(`Milestone status updated to ${newStatus}.`);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Could not update the milestone."));
     }
   };
 
   const handleInitiateCancellation = async () => {
-    setProjects((prev) =>
-      prev.map((p) =>
-        p.id === selectedProjectId ? { ...p, status: "Cancelled" } : p
-      )
-    );
-    toast.error("Project has been marked as Cancelled.");
-
+    if (isDemo) {
+      setDemoProjects((prev) =>
+        prev.map((p) => (p.id === currentProject.id ? { ...p, status: "Cancelled" } : p))
+      );
+      toast.info(DEMO_NOT_SAVED);
+      return;
+    }
     try {
-      await cancelProjectApi({ projectId: selectedProjectId }).unwrap();
-    } catch {
-      // Graceful fallback
+      await cancelProjectApi({ projectId: currentProject.id }).unwrap();
+      toast.success("Project cancelled.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Could not cancel the project."));
     }
   };
 
   return (
     <div className="flex flex-col gap-6 w-full pb-10">
+      {isDemo && (
+        <DemoPreviewBanner
+          onRetry={() => {
+            setShowDemo(false);
+            refetch();
+          }}
+        />
+      )}
+
       {/* 1. Project Header with status badge */}
-      <ProjectHeader
-        title={currentProject.title}
-        status={currentProject.status}
-      />
+      <ProjectHeader title={currentProject.title} status={currentProject.status} />
 
       {/* 2. Project Switcher / Tabs */}
       <ProjectSwitcher
         projects={projects}
-        selectedProjectId={selectedProjectId}
+        selectedProjectId={currentProject.id}
         onSelectProject={setSelectedProjectId}
       />
 

@@ -1,9 +1,18 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useState } from "react";
-import { DEMO_CHAT_CONTACTS, DemoChatContact, DemoMessage } from "@/constants/demoData";
+import { useState } from "react";
+import { DEMO_CHAT_CONTACTS } from "@/constants/demoData";
 import { useGetConversationsQuery, useSendMessageMutation } from "@/redux/api/chatApi";
+import { ChatContact, ChatMessage } from "@/types";
+import { toList } from "@/utils/apiList";
+import { getApiErrorMessage } from "@/utils/apiError";
+import {
+  DEMO_NOT_SAVED,
+  DemoPreviewBanner,
+  QueryEmpty,
+  QueryError,
+  QueryLoading,
+} from "@/components/shared/QueryState";
 import { toast } from "sonner";
 import MessagesHeader from "./MessagesHeader";
 import ChatSidebar from "./ChatSidebar";
@@ -12,117 +21,109 @@ import ChatMessageList from "./ChatMessageList";
 import ChatMessageInput from "./ChatMessageInput";
 
 export default function DashboardMessagesModule() {
-  const { data: apiChatData } = useGetConversationsQuery();
-  const [sendMessageApi] = useSendMessageMutation();
+  const { data, isLoading, isError, error, refetch } = useGetConversationsQuery();
+  const [sendMessageApi, { isLoading: isSending }] = useSendMessageMutation();
 
-  const [contacts, setContacts] = useState<DemoChatContact[]>(DEMO_CHAT_CONTACTS);
-  const [selectedContactId, setSelectedContactId] = useState<string>(
-    DEMO_CHAT_CONTACTS[0]?.id || ""
-  );
+  const [showDemo, setShowDemo] = useState(false);
+  const [demoContacts, setDemoContacts] = useState<ChatContact[]>(DEMO_CHAT_CONTACTS);
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [inputText, setInputText] = useState("");
 
-  useEffect(() => {
-    if (apiChatData) {
-      const raw = Array.isArray(apiChatData?.data)
-        ? (apiChatData.data as any)
-        : (apiChatData?.data as any)?.data;
-      if (raw && Array.isArray(raw) && raw.length > 0) {
-        setContacts(raw);
-        setSelectedContactId((prev) => prev || raw[0].id);
-      }
-    }
-  }, [apiChatData]);
-
-  const activeContact =
-    contacts.find((c) => c.id === selectedContactId) || contacts[0] || DEMO_CHAT_CONTACTS[0];
+  const isDemo = isError && showDemo;
+  const contacts = isDemo ? demoContacts : toList<ChatContact>(data?.data);
+  const activeContact = contacts.find((c) => c.id === selectedContactId) ?? contacts[0];
 
   const handleSendMessage = async () => {
-    if (!inputText.trim() || !activeContact) return;
+    const text = inputText.trim();
+    if (!text || !activeContact || isSending) return;
 
-    const newMsg: DemoMessage = {
-      id: `msg_${Date.now()}`,
-      senderId: "me",
-      senderName: "You",
-      senderAvatar: "/images/david_profile.png",
-      text: inputText.trim(),
-      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      isMe: true,
-    };
-
-    setContacts((prevContacts) =>
-      prevContacts.map((c) => {
-        if (c.id !== selectedContactId) return c;
-        return {
-          ...c,
-          messages: [...c.messages, newMsg],
-          lastMessage: newMsg.text,
-          lastMessageTime: newMsg.timestamp,
-        };
-      })
-    );
-
-    const messagePayload = inputText.trim();
-    setInputText("");
+    if (isDemo) {
+      const newMsg: ChatMessage = {
+        id: `msg_${Date.now()}`,
+        senderId: "me",
+        senderName: "You",
+        senderAvatar: "",
+        text,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        isMe: true,
+      };
+      setDemoContacts((prev) =>
+        prev.map((c) =>
+          c.id !== activeContact.id
+            ? c
+            : { ...c, messages: [...c.messages, newMsg], lastMessage: text, lastMessageTime: newMsg.timestamp }
+        )
+      );
+      setInputText("");
+      toast.info(DEMO_NOT_SAVED);
+      return;
+    }
 
     try {
-      await sendMessageApi({
-        receiverId: activeContact.id,
-        text: messagePayload,
-      }).unwrap();
-    } catch {
-      // Offline simulation response
-      setTimeout(() => {
-        const replyMsg: DemoMessage = {
-          id: `msg_${Date.now() + 1}`,
-          senderId: activeContact.id,
-          senderName: activeContact.name,
-          senderAvatar: activeContact.avatar,
-          text: "Got it! Thanks for the update. Let me check that right away.",
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          isMe: false,
-        };
-
-        setContacts((prev) =>
-          prev.map((c) =>
-            c.id === selectedContactId
-              ? {
-                  ...c,
-                  messages: [...c.messages, replyMsg],
-                  lastMessage: replyMsg.text,
-                  lastMessageTime: replyMsg.timestamp,
-                }
-              : c
-          )
-        );
-        toast.info(`New message from ${activeContact.name}`);
-      }, 1200);
+      // The conversation list refetches through the "Chat" tag after a successful send.
+      await sendMessageApi({ receiverId: activeContact.id, text }).unwrap();
+      setInputText("");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Message not sent. Try again."));
     }
   };
 
-  return (
-    <div className="flex flex-col gap-6 w-full pb-10">
-      {/* Header */}
-      <MessagesHeader />
-
-      {/* Main Chat Box */}
-      <div className="grid grid-cols-1 md:grid-cols-12 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden min-h-[600px]">
+  const renderChat = () => {
+    if (isLoading) return <QueryLoading label="Loading conversations..." className="border-0 shadow-none md:col-span-12" />;
+    if (isError && !showDemo) {
+      return (
+        <QueryError
+          title="Could not load conversations"
+          error={error}
+          onRetry={refetch}
+          onShowDemo={() => setShowDemo(true)}
+          className="border-0 shadow-none md:col-span-12"
+        />
+      );
+    }
+    if (!activeContact) {
+      return <QueryEmpty message="No conversations yet." className="border-0 shadow-none md:col-span-12" />;
+    }
+    return (
+      <>
         {/* Left Contact Sidebar */}
         <ChatSidebar
           contacts={contacts}
-          selectedContactId={selectedContactId}
+          selectedContactId={activeContact.id}
           onSelectContact={setSelectedContactId}
         />
 
         {/* Right Chat Window */}
         <div className="md:col-span-7 lg:col-span-8 flex flex-col justify-between bg-slate-50/30">
           <ChatActiveHeader contact={activeContact} />
-          <ChatMessageList messages={activeContact.messages} />
+          <ChatMessageList messages={activeContact.messages ?? []} />
           <ChatMessageInput
             inputText={inputText}
             onInputChange={setInputText}
             onSendMessage={handleSendMessage}
           />
         </div>
+      </>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-6 w-full pb-10">
+      {isDemo && (
+        <DemoPreviewBanner
+          onRetry={() => {
+            setShowDemo(false);
+            refetch();
+          }}
+        />
+      )}
+
+      {/* Header */}
+      <MessagesHeader />
+
+      {/* Main Chat Box */}
+      <div className="grid grid-cols-1 md:grid-cols-12 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden min-h-[600px]">
+        {renderChat()}
       </div>
     </div>
   );

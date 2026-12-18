@@ -3,21 +3,28 @@
 import { useGetUserListQuery } from "@/redux/api/userApi";
 import { useGetUserSubscriptionsQuery } from "@/redux/api/subscriptionApi";
 import { useGetAllNotificationsQuery } from "@/redux/api/notificationApi";
+import { QueryError } from "@/components/shared/QueryState";
 import AdminHeaderBanner from "./AdminHeaderBanner";
 import AdminStatsGrid from "./AdminStatsGrid";
 import RecentUsersList from "./RecentUsersList";
 import QuickActions from "./QuickActions";
 
 export default function AdminOverviewModule() {
-  const { data: userData } = useGetUserListQuery({ limit: 1 });
-  const { data: pendingData } = useGetUserListQuery({ isApproved: false, limit: 1 });
-  const { data: subData } = useGetUserSubscriptionsQuery({ status: "ACTIVE", limit: 1 });
-  const { data: recentUsersData, isLoading: isUsersLoading } = useGetUserListQuery({
-    limit: 5,
-    sortBy: "createdAt",
-    sortOrder: "desc",
-  });
-  const { data: notiData } = useGetAllNotificationsQuery({ limit: 1 });
+  const usersQ = useGetUserListQuery({ limit: 1 });
+  const pendingQ = useGetUserListQuery({ isApproved: false, limit: 1 });
+  const subsQ = useGetUserSubscriptionsQuery({ status: "ACTIVE", limit: 1 });
+  const recentQ = useGetUserListQuery({ limit: 5, sortBy: "createdAt", sortOrder: "desc" });
+  const notiQ = useGetAllNotificationsQuery({ limit: 1 });
+  const userData = usersQ.data;
+  const pendingData = pendingQ.data;
+  const subData = subsQ.data;
+  const recentUsersData = recentQ.data;
+  const isUsersLoading = recentQ.isLoading;
+  const notiData = notiQ.data;
+
+  const countQueries = [usersQ, pendingQ, subsQ, notiQ];
+  const countError = countQueries.find((q) => q.isError)?.error;
+  const hasCountError = countQueries.some((q) => q.isError);
 
   const totalUsers = userData?.data?.meta?.total ?? 0;
   const pendingApprovals = pendingData?.data?.meta?.total ?? 0;
@@ -31,16 +38,28 @@ export default function AdminOverviewModule() {
       <AdminHeaderBanner />
 
       {/* Stats Grid */}
-      <AdminStatsGrid
-        totalUsers={totalUsers}
-        pendingApprovals={pendingApprovals}
-        activeSubscriptions={activeSubscriptions}
-        totalNotifications={totalNotifications}
-      />
+      {hasCountError ? (
+        <QueryError
+          title="Could not load the admin counts"
+          error={countError}
+          onRetry={() => countQueries.forEach((q) => q.isError && q.refetch())}
+        />
+      ) : (
+        <AdminStatsGrid
+          totalUsers={totalUsers}
+          pendingApprovals={pendingApprovals}
+          activeSubscriptions={activeSubscriptions}
+          totalNotifications={totalNotifications}
+        />
+      )}
 
       {/* Main Grid: Recent Registrations & Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <RecentUsersList recentUsers={recentUsers} isLoading={isUsersLoading} />
+        {recentQ.isError ? (
+          <QueryError title="Could not load recent users" error={recentQ.error} onRetry={recentQ.refetch} />
+        ) : (
+          <RecentUsersList recentUsers={recentUsers} isLoading={isUsersLoading} />
+        )}
         <QuickActions />
       </div>
     </div>

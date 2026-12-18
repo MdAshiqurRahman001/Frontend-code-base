@@ -7,6 +7,8 @@ import { useMarkNotificationsReadMutation } from "@/redux/api/notificationApi";
 import { useDeleteNotificationMutation } from "@/redux/api/notificationApi";
 import { AppNotification } from "@/types";
 import { useState, useRef, useEffect } from "react";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/utils/apiError";
 import { formatDistanceToNow } from "@/utils/dateUtils";
 
 export default function NotificationBell() {
@@ -16,7 +18,7 @@ export default function NotificationBell() {
   const { data: unreadData } = useGetUnreadNotificationsQuery(undefined, {
     pollingInterval: 30000,
   });
-  const { data: notifData, isLoading } = useGetMyNotificationsQuery(
+  const { data: notifData, isLoading, isError, refetch } = useGetMyNotificationsQuery(
     { limit: 10 },
     { skip: !open }
   );
@@ -87,6 +89,17 @@ export default function NotificationBell() {
               <div className="flex items-center justify-center py-8">
                 <Loader2 size={20} className="animate-spin text-gray-400" />
               </div>
+            ) : isError ? (
+              <div role="alert" className="flex flex-col items-center gap-2 py-8 text-sm text-gray-500">
+                <p>Could not load notifications.</p>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
+                >
+                  Retry
+                </button>
+              </div>
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-10 text-gray-400">
                 <Bell size={32} className="opacity-30" />
@@ -126,7 +139,11 @@ export default function NotificationBell() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteNotif(n.id);
+                      deleteNotif(n.id)
+                        .unwrap()
+                        .catch((err) =>
+                          toast.error(getApiErrorMessage(err, "Could not delete the notification."))
+                        );
                     }}
                     className="flex-shrink-0 p-1 rounded-lg hover:bg-red-50 hover:text-red-500 text-gray-300 transition-colors"
                     aria-label="Delete notification"

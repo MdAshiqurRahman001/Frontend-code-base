@@ -1,10 +1,10 @@
 "use client";
 
-import { DemoChatContact } from "@/constants/demoData";
+import { ChatContact } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ChatActiveHeaderProps {
-  contact: DemoChatContact;
+  contact: ChatContact;
 }
 
 export default function ChatActiveHeader({ contact }: ChatActiveHeaderProps) {

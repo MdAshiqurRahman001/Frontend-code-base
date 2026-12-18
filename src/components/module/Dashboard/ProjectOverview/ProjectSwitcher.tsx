@@ -1,10 +1,10 @@
 "use client";
 
-import { DemoProject } from "@/constants/demoData";
+import { Project } from "@/types";
 import { UserCheck, Calendar } from "lucide-react";
 
 interface ProjectSwitcherProps {
-  projects: DemoProject[];
+  projects: Project[];
   selectedProjectId: number | string;
   onSelectProject: (id: number | string) => void;
 }

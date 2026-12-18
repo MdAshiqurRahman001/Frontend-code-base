@@ -1,11 +1,11 @@
 "use client";
 
-import { DemoNotification } from "@/constants/demoData";
+import { NotificationItem } from "./types";
 import { Button } from "@/components/ui/button";
 import { Bell, Trash2, Package, Banknote, MessageSquare, Sparkles } from "lucide-react";
 
 interface NotificationCardListProps {
-  notifications: DemoNotification[];
+  notifications: NotificationItem[];
   onToggleRead: (id: string) => void;
   onDelete: (id: string) => void;
 }
@@ -15,7 +15,7 @@ export default function NotificationCardList({
   onToggleRead,
   onDelete,
 }: NotificationCardListProps) {
-  const getCategoryIcon = (cat: DemoNotification["category"]) => {
+  const getCategoryIcon = (cat: NotificationItem["category"]) => {
     switch (cat) {
       case "payout":
         return <Banknote className="w-5 h-5 text-emerald-600" />;

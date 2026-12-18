@@ -47,7 +47,7 @@ interface ProjectDetailsProps {
   project: ProjectData;
   onBackToList: () => void;
   onToggleObjective: (projectId: number, objectiveId: number) => void;
-  onUpdateMilestoneStatus: (projectId: number, milestoneId: number, status: Milestone["status"]) => void;
+  onUpdateMilestoneStatus: (projectId: number, milestoneId: number | string, status: Milestone["status"]) => void;
   onInitiateCancellation: (projectId: number) => void;
   onAddDeliverable: (projectId: number, deliverable: Omit<Deliverable, "id">) => void;
 }

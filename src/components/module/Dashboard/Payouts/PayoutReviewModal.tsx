@@ -1,6 +1,6 @@
 "use client";
 
-import { DemoPayout } from "@/constants/demoData";
+import { PayoutRequest } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Check, X } from "lucide-react";
 
 interface PayoutReviewModalProps {
-  payout: DemoPayout | null;
+  payout: PayoutRequest | null;
   onClose: () => void;
-  onApprove: (id: number) => void;
-  onReject: (id: number) => void;
+  onApprove: (id: number | string) => void;
+  onReject: (id: number | string) => void;
 }
 
 export default function PayoutReviewModal({

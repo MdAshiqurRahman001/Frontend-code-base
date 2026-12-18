@@ -1,11 +1,11 @@
 "use client";
 
-import { DemoChatContact } from "@/constants/demoData";
+import { ChatContact } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search } from "lucide-react";
 
 interface ChatSidebarProps {
-  contacts: DemoChatContact[];
+  contacts: ChatContact[];
   selectedContactId: string;
   onSelectContact: (id: string) => void;
 }

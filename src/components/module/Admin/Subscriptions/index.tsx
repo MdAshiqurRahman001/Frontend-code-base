@@ -10,6 +10,8 @@ import {
 } from "@/redux/api/subscriptionApi";
 import { SubscriptionOffer } from "@/types";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/utils/apiError";
+import { QueryError } from "@/components/shared/QueryState";
 import SubscriptionHeader from "./SubscriptionHeader";
 import SubscriptionTabs, { SubscriptionTabType } from "./SubscriptionTabs";
 import OffersTable from "./OffersTable";
@@ -25,11 +27,18 @@ export default function AdminSubscriptionsModule() {
   const {
     data: offersData,
     isLoading: isLoadingOffers,
+    isError: isOffersError,
+    error: offersError,
     refetch: refetchOffers,
   } = useGetSubscriptionOffersQuery({});
 
-  const { data: subsData, isLoading: isLoadingSubs } =
-    useGetUserSubscriptionsQuery({ limit: 50 });
+  const {
+    data: subsData,
+    isLoading: isLoadingSubs,
+    isError: isSubsError,
+    error: subsError,
+    refetch: refetchSubs,
+  } = useGetUserSubscriptionsQuery({ limit: 50 });
 
   const [createOffer, { isLoading: isCreating }] = useCreateSubscriptionOfferMutation();
   const [updateOffer, { isLoading: isUpdating }] = useUpdateSubscriptionOfferMutation();
@@ -93,8 +102,8 @@ export default function AdminSubscriptionsModule() {
       await deleteOffer(id).unwrap();
       toast.success("Plan deleted.");
       refetchOffers();
-    } catch {
-      toast.error("Failed to delete plan.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Failed to delete plan."));
     }
   };
 
@@ -107,7 +116,10 @@ export default function AdminSubscriptionsModule() {
       <SubscriptionTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* Tab Panels */}
-      {activeTab === "offers" && (
+      {activeTab === "offers" && isOffersError && (
+        <QueryError title="Could not load subscription plans" error={offersError} onRetry={refetchOffers} />
+      )}
+      {activeTab === "offers" && !isOffersError && (
         <OffersTable
           offers={offers}
           isLoading={isLoadingOffers}
@@ -118,7 +130,10 @@ export default function AdminSubscriptionsModule() {
         />
       )}
 
-      {activeTab === "subscriptions" && (
+      {activeTab === "subscriptions" && isSubsError && (
+        <QueryError title="Could not load user subscriptions" error={subsError} onRetry={refetchSubs} />
+      )}
+      {activeTab === "subscriptions" && !isSubsError && (
         <UserSubscriptionsTable userSubs={userSubs} isLoading={isLoadingSubs} />
       )}
 

@@ -10,6 +10,8 @@ import {
 import { useGetUserListQuery } from "@/redux/api/userApi";
 import { AppNotification } from "@/types";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/utils/apiError";
+import { QueryError } from "@/components/shared/QueryState";
 import NotificationsHeader from "./NotificationsHeader";
 import NotificationTabs from "./NotificationTabs";
 import SendNotificationPanel from "./SendNotificationPanel";
@@ -21,11 +23,16 @@ export default function AdminNotificationsModule() {
   const [sendType, setSendType] = useState<SendType>("individual");
   const [page, setPage] = useState(1);
 
-  const { data: notiData, isLoading, refetch } = useGetAllNotificationsQuery({
+  const { data: notiData, isLoading, isError, error, refetch } = useGetAllNotificationsQuery({
     page,
     limit: 15,
   });
-  const { data: usersData } = useGetUserListQuery({ limit: 100 });
+  const {
+    data: usersData,
+    isError: isUsersError,
+    error: usersError,
+    refetch: refetchUsers,
+  } = useGetUserListQuery({ limit: 100 });
 
   const [sendToUser, { isLoading: isSendingToUser }] = useSendNotificationMutation();
   const [sendToGroup, { isLoading: isSendingToGroup }] = useSendGroupNotificationMutation();
@@ -63,8 +70,8 @@ export default function AdminNotificationsModule() {
       await deleteNotif(id).unwrap();
       toast.success("Notification deleted.");
       refetch();
-    } catch {
-      toast.error("Failed to delete notification.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Failed to delete notification."));
     }
   };
 
@@ -79,6 +86,13 @@ export default function AdminNotificationsModule() {
       <NotificationTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* Send Notification Panel */}
+      {activeTab === "send" && isUsersError && (
+        <QueryError
+          title="Could not load the user list for individual notifications"
+          error={usersError}
+          onRetry={refetchUsers}
+        />
+      )}
       {activeTab === "send" && (
         <SendNotificationPanel
           users={users}
@@ -91,7 +105,10 @@ export default function AdminNotificationsModule() {
       )}
 
       {/* Notification History Panel */}
-      {activeTab === "history" && (
+      {activeTab === "history" && isError && (
+        <QueryError title="Could not load sent notifications" error={error} onRetry={refetch} />
+      )}
+      {activeTab === "history" && !isError && (
         <NotificationHistoryList
           notifications={notifications}
           isLoading={isLoading}

@@ -1,11 +1,11 @@
 "use client";
 
-import { DemoMessage } from "@/constants/demoData";
+import { ChatMessage } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CheckCheck } from "lucide-react";
 
 interface ChatMessageListProps {
-  messages: DemoMessage[];
+  messages: ChatMessage[];
 }
 
 export default function ChatMessageList({ messages }: ChatMessageListProps) {

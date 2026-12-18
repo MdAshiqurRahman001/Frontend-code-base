@@ -636,3 +636,41 @@ export const DEMO_FAQS = [
       "Tables use @tanstack/react-table in src/components/ui/core/NRTable. Simply provide column definitions and your data array to <NRTable columns={cols} data={data} />.",
   },
 ];
+
+// ------------------------------------------------------------------------------
+// Dashboard overview preview (shown only behind "Show demo preview" on /dashboard)
+// ------------------------------------------------------------------------------
+export const DEMO_OVERVIEW_METRICS: {
+  title: string;
+  value: string;
+  type: "revenue" | "users" | "creators" | "applications";
+}[] = [
+  { title: "Total Revenue", value: "$124,580", type: "revenue" },
+  { title: "Active Users", value: "8,640", type: "users" },
+  { title: "Active Creators", value: "640", type: "creators" },
+  { title: "Pending Applications", value: "24", type: "applications" },
+];
+
+export const DEMO_REVENUE_SERIES: { month: string; revenue: number }[] = [
+  { month: "Jan", revenue: 45000 },
+  { month: "Feb", revenue: 52000 },
+  { month: "Mar", revenue: 48000 },
+  { month: "Apr", revenue: 61000 },
+  { month: "May", revenue: 58000 },
+  { month: "Jun", revenue: 72000 },
+  { month: "Jul", revenue: 84000 },
+  { month: "Aug", revenue: 95000 },
+];
+
+export const DEMO_ACTIVITY_FEED: {
+  name: string;
+  action: string;
+  time: string;
+  avatarBg: string;
+  avatarColor: string;
+}[] = [
+  { name: "Elena Rostova", action: "Submitted milestone 3 for Brand Identity", time: "5 mins ago", avatarBg: "bg-indigo-50", avatarColor: "text-indigo-600" },
+  { name: "David Miller", action: "Deposited escrow $4,500.00", time: "15 mins ago", avatarBg: "bg-emerald-50", avatarColor: "text-emerald-600" },
+  { name: "Sofia Chen", action: "Updated creator portfolio package", time: "45 mins ago", avatarBg: "bg-sky-50", avatarColor: "text-sky-600" },
+  { name: "Marcus Jordan", action: "Requested payout for $1,250.00", time: "1 hour ago", avatarBg: "bg-amber-50", avatarColor: "text-amber-600" },
+];

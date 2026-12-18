@@ -1,6 +1,6 @@
 "use client";
 
-import { DemoPackage } from "@/constants/demoData";
+import { PackagePlan } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +13,7 @@ import {
 import { Check } from "lucide-react";
 
 interface PackageDetailsModalProps {
-  pkg: DemoPackage | null;
+  pkg: PackagePlan | null;
   onClose: () => void;
 }
 

@@ -1,13 +1,13 @@
 "use client";
 
-import { DemoPackage } from "@/constants/demoData";
+import { PackagePlan } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Check, DollarSign, Eye, Trash2 } from "lucide-react";
 
 interface PackagesGridProps {
-  packages: DemoPackage[];
-  onSelectPackage: (pkg: DemoPackage) => void;
-  onDeletePackage: (id: number) => void;
+  packages: PackagePlan[];
+  onSelectPackage: (pkg: PackagePlan) => void;
+  onDeletePackage: (id: number | string) => void;
 }
 
 export default function PackagesGrid({

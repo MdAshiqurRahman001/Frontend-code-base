@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { DemoPayout } from "@/constants/demoData";
+import { PayoutRequest } from "@/types";
 import { NRTable } from "@/components/ui/core/NRTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
@@ -9,12 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Building2 } from "lucide-react";
 
 interface PayoutsTableProps {
-  payouts: DemoPayout[];
-  onSelectPayout: (payout: DemoPayout) => void;
+  payouts: PayoutRequest[];
+  onSelectPayout: (payout: PayoutRequest) => void;
 }
 
 export default function PayoutsTable({ payouts, onSelectPayout }: PayoutsTableProps) {
-  const columns = useMemo<ColumnDef<DemoPayout>[]>(
+  const columns = useMemo<ColumnDef<PayoutRequest>[]>(
     () => [
       {
         accessorKey: "name",

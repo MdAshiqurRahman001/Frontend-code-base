@@ -1,6 +1,6 @@
 "use client";
 
-import { DemoTransaction } from "@/constants/demoData";
+import { PaymentTransaction } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface PaymentReceiptModalProps {
-  transaction: DemoTransaction | null;
+  transaction: PaymentTransaction | null;
   onClose: () => void;
 }
 

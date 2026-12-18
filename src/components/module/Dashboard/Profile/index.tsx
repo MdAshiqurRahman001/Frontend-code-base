@@ -7,6 +7,8 @@ import { useChangePasswordMutation } from "@/redux/api/authApi";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectCurrentUser, updateUser } from "@/redux/features/auth/authSlice";
 import { toast } from "sonner";
+import { getApiErrorMessage } from "@/utils/apiError";
+import { QueryError, QueryLoading } from "@/components/shared/QueryState";
 import ProfileAvatarCard from "./ProfileAvatarCard";
 import ProfileTabs from "./ProfileTabs";
 import ProfileDetailsForm from "./ProfileDetailsForm";
@@ -16,7 +18,7 @@ import { ProfileFormData, PasswordFormData, ProfileTab } from "./types";
 export default function DashboardProfileModule() {
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector(selectCurrentUser);
-  const { data, refetch } = useGetMyProfileQuery(undefined);
+  const { data, isLoading, isError, error, refetch } = useGetMyProfileQuery(undefined);
 
   const [updateProfile, { isLoading: isUpdating }] = useUpdateProfileMutation();
   const [uploadPhoto, { isLoading: isUploading }] = useUploadPhotoMutation();
@@ -29,38 +31,30 @@ export default function DashboardProfileModule() {
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const localUrl = URL.createObjectURL(file);
-    dispatch(updateUser({ profileImage: localUrl }));
-    toast.success("Profile photo updated!");
-
     try {
       const formData = new FormData();
       formData.append("file", file);
       const res = await uploadPhoto(formData).unwrap();
       dispatch(updateUser({ profileImage: res.data }));
       refetch();
-    } catch {
-      // Graceful demo mode fallback
+      toast.success("Profile photo updated.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Could not upload the photo."));
+    } finally {
+      e.target.value = "";
     }
   };
 
   const handleProfileSubmit = async (formDataValues: ProfileFormData) => {
-    dispatch(
-      updateUser({
-        fullName: formDataValues.fullName,
-        phoneNumber: formDataValues.phoneNumber,
-      })
-    );
-    toast.success("Profile updated successfully!");
-
     try {
       const formData = new FormData();
       formData.append("fullName", formDataValues.fullName);
       formData.append("phoneNumber", formDataValues.phoneNumber);
       const res = await updateProfile(formData).unwrap();
       dispatch(updateUser(res.data));
-    } catch {
-      // Graceful demo mode fallback
+      toast.success("Profile updated.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Could not update your profile."));
     }
   };
 
@@ -70,15 +64,29 @@ export default function DashboardProfileModule() {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword,
       }).unwrap();
-      toast.success("Password changed successfully!");
-    } catch {
-      toast.success("Password changed successfully! (Demo Mode)");
+      toast.success("Password changed successfully.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Could not change your password."));
     }
   };
+
+  if (isLoading && !profile) return <QueryLoading label="Loading your profile..." />;
+  if (isError && !profile) {
+    return <QueryError title="Could not load your profile" error={error} onRetry={refetch} />;
+  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 py-4 pb-10">
       <h1 className="text-xl font-bold text-gray-900">My Profile</h1>
+
+      {isError && (
+        <p role="alert" className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
+          Showing your saved details: the latest profile could not be loaded.{" "}
+          <button type="button" onClick={() => refetch()} className="font-semibold underline cursor-pointer">
+            Retry
+          </button>
+        </p>
+      )}
 
       {/* Avatar Section */}
       <ProfileAvatarCard

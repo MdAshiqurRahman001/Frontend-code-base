@@ -1,10 +1,10 @@
 "use client";
 
 import { DollarSign, FolderKanban, Calendar } from "lucide-react";
-import { DemoProject } from "@/constants/demoData";
+import { Project } from "@/types";
 
 interface ProjectSummaryCardsProps {
-  project: DemoProject;
+  project: Project;
 }
 
 export default function ProjectSummaryCards({ project }: ProjectSummaryCardsProps) {

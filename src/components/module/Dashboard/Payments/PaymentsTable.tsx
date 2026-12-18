@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { DemoTransaction } from "@/constants/demoData";
+import { PaymentTransaction } from "@/types";
 import { NRTable } from "@/components/ui/core/NRTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
@@ -10,15 +10,15 @@ import { Eye } from "lucide-react";
 import { toast } from "sonner";
 
 interface PaymentsTableProps {
-  transactions: DemoTransaction[];
-  onSelectTxn: (txn: DemoTransaction) => void;
+  transactions: PaymentTransaction[];
+  onSelectTxn: (txn: PaymentTransaction) => void;
 }
 
 export default function PaymentsTable({
   transactions,
   onSelectTxn,
 }: PaymentsTableProps) {
-  const columns = useMemo<ColumnDef<DemoTransaction>[]>(
+  const columns = useMemo<ColumnDef<PaymentTransaction>[]>(
     () => [
       {
         accessorKey: "id",
